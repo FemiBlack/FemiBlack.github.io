@@ -1,0 +1,9 @@
+export const SITE_TITLE = "femiblack";
+export const SITE_DESCRIPTION = "Personal website, software projects, and notes on code, novels, and systems.";
+export const SITE_URL = "https://femiblack.com";
+export const SITE_IMAGE = "/tauri-vue-merged.png";
+export const AUTHOR_NAME = "Femi Black";
+export const AUTHOR_EMAIL = "femiblackdev@gmail.com";
+export const GITHUB_URL = "https://github.com/FemiBlack";
+export const TWITTER_URL = "https://twitter.com/femiblacknet";
+export const LINKEDIN_URL = "https://www.linkedin.com/in/tope-adefemi-323a96201/";

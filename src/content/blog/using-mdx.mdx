@@ -1,0 +1,43 @@
+---
+title: "Writing with MDX: Custom Components for Books and Sound"
+description: "A quick look at how custom zero-JS components can be embedded directly into markdown essays."
+pubDate: "Jan 28 2026"
+tags: ["Coding", "Design", "Tooling"]
+---
+
+One of the main reasons for building this blog with Astro and MDX is the ability to write normal markdown for 90% of an essay, while seamlessly dropping in custom UI components whenever I want to highlight a book or a playlist.
+
+Because everything renders statically at build time, these components require **zero client-side JavaScript**.
+
+### Embedding Book Reviews
+
+Whenever I want to break down a book or novel within a longer post, I can drop in a `<BookCard>`:
+
+<BookCard
+  title="Designing Data-Intensive Applications"
+  author="Martin Kleppmann"
+  category="Systems Architecture"
+  status="Reference"
+  rating="Essential"
+  link="https://dataintensive.net/"
+>
+  The standard textbook on distributed systems, storage engines, and consensus. Essential reading if you want to understand what happens when networks partition or databases replicate.
+</BookCard>
+
+### Embedding Music & Playlists
+
+Similarly, if an essay was written to a specific album or soundtrack, or if I want to link a playlist directly:
+
+<MusicCard
+  title="Nocturnal Coding & Synth"
+  artist="Spotify Curated Rotation"
+  platform="Spotify"
+  mood="Late-Night Focus"
+  link="https://open.spotify.com/playlist/37i9dQZF1DXdLEN7aqioXM"
+>
+  Atmospheric synth textures and ambient drone for long stretches of quiet engineering work.
+</MusicCard>
+
+### Standard Markdown Remains Clean
+
+Outside of these components, everything else remains standard GitHub-flavored markdown: code blocks with syntax highlighting, bullet points, and clean typography with comfortable line measures (~65 characters).

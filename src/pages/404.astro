@@ -1,0 +1,31 @@
+---
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout title="404 | Page Not Found">
+  <div class="max-w-2xl mx-auto px-6 py-28 text-center flex flex-col items-center">
+    <span class="text-xs font-mono tracking-widest text-[var(--color-accent)] uppercase mb-4">
+      404 · Page Not Found
+    </span>
+    <h1 class="text-3xl sm:text-4xl font-semibold tracking-tight text-[var(--color-heading)] mb-4">
+      Nothing here.
+    </h1>
+    <p class="text-[var(--color-muted)] max-w-md text-base leading-relaxed mb-8">
+      The page you're searching for might have been moved or doesn't exist.
+    </p>
+    <div class="flex items-center gap-6 text-sm">
+      <a
+        href="/"
+        class="text-[var(--color-accent)] hover:text-[var(--color-accent-hover)] hover:underline transition-colors"
+      >
+        ← Return Home
+      </a>
+      <a
+        href="/blog"
+        class="text-[var(--color-muted)] hover:text-[var(--color-heading)] hover:underline transition-colors"
+      >
+        Browse Writing
+      </a>
+    </div>
+  </div>
+</Layout>

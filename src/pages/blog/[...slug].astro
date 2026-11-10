@@ -1,0 +1,121 @@
+---
+import fs from "node:fs";
+import path from "node:path";
+import { type CollectionEntry, getCollection } from "astro:content";
+import Layout from "../../layouts/Layout.astro";
+import FormattedDate from "../../components/FormattedDate.astro";
+import BookCard from "../../components/mdx/BookCard.astro";
+import MusicCard from "../../components/mdx/MusicCard.astro";
+import { render } from "astro:content";
+
+export async function getStaticPaths() {
+  const posts = await getCollection("blog");
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: post,
+  }));
+}
+type Props = CollectionEntry<"blog">;
+
+const post = Astro.props;
+const { Content } = await render(post);
+
+const hasValidImage =
+  Boolean(post.data.heroImage?.src) &&
+  fs.existsSync(path.join(process.cwd(), "public", post.data.heroImage!.src));
+---
+
+<Layout
+  title={`${post.data.title} | femiblack`}
+  description={post.data.description}
+  image={hasValidImage ? post.data.heroImage?.src : undefined}
+>
+  <article class="max-w-3xl mx-auto px-6 py-14">
+    <!-- Back to archive navigation -->
+    <div class="mb-10">
+      <a
+        href="/blog"
+        class="inline-flex items-center gap-1.5 text-xs font-mono text-[var(--color-muted)] hover:text-[var(--color-accent)] transition-colors"
+      >
+        <span aria-hidden="true">←</span>
+        Back to Writing
+      </a>
+    </div>
+
+    <!-- Article Header -->
+    <header class="mb-12 pb-8 border-b border-[var(--color-border)]/60">
+      <!-- Date & Interactive Tags -->
+      <div class="flex flex-wrap items-center gap-3 text-xs text-[var(--color-muted)] mb-4">
+        <FormattedDate date={new Date(post.data.pubDate)} />
+        {post.data.updatedDate && (
+          <span>(Updated <FormattedDate date={new Date(post.data.updatedDate)} />)</span>
+        )}
+        {post.data.tags && post.data.tags.length > 0 && (
+          <div class="flex flex-wrap items-center gap-2 font-mono">
+            <span class="text-[var(--color-border)]">·</span>
+            {post.data.tags.map((tag) => (
+              <a
+                href={`/blog?tag=${encodeURIComponent(tag)}`}
+                class="text-[var(--color-faint)] hover:text-[var(--color-accent)] hover:underline transition-colors"
+                title={`View all articles tagged #${tag}`}
+              >
+                #{tag}
+              </a>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <!-- Title -->
+      <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[var(--color-heading)] mb-4 leading-tight">
+        {post.data.title}
+      </h1>
+
+      <!-- Description / Subtitle -->
+      <p class="text-lg text-[var(--color-muted)] leading-relaxed">
+        {post.data.description}
+      </p>
+
+      <!-- Optional Hero Image (rendered only when asset truly exists on disk) -->
+      {hasValidImage && post.data.heroImage && (
+        <div class="mt-8 rounded-lg overflow-hidden border border-[var(--color-border)]/60 bg-[var(--color-surface)]">
+          <img
+            src={post.data.heroImage.src}
+            alt={post.data.heroImage.alt || post.data.title}
+            class="w-full h-auto max-h-[420px] object-cover"
+          />
+        </div>
+      )}
+    </header>
+
+    <!-- Post Body -->
+    <div class="prose max-w-none prose-headings:font-semibold prose-headings:tracking-tight prose-headings:text-[var(--color-heading)] prose-p:text-[var(--color-body)] prose-p:leading-relaxed prose-a:text-[var(--color-accent)] prose-a:no-underline hover:prose-a:underline prose-code:font-mono prose-code:text-[var(--color-accent)] prose-code:bg-[var(--color-surface)] prose-code:px-1 prose-code:py-0.5 prose-code:rounded prose-pre:bg-[var(--color-surface)] prose-pre:border prose-pre:border-[var(--color-border)]/60 prose-hr:border-[var(--color-border)]/60 prose-blockquote:border-l-[var(--color-accent)] prose-blockquote:text-[var(--color-muted)]">
+      <Content components={{ BookCard, MusicCard }} />
+    </div>
+
+    <!-- Article Footer with interactive tags + back link -->
+    <footer class="mt-16 pt-8 border-t border-[var(--color-border)]/60 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[var(--color-muted)]">
+      <div>
+        <span>Written by femiblack</span>
+        {post.data.tags && post.data.tags.length > 0 && (
+          <span class="ml-2 font-mono text-[var(--color-faint)]">
+            in {post.data.tags.map((tag) => (
+              <a
+                href={`/blog?tag=${encodeURIComponent(tag)}`}
+                class="hover:text-[var(--color-accent)] hover:underline ml-1"
+              >
+                #{tag}
+              </a>
+            ))}
+          </span>
+        )}
+      </div>
+      <a
+        href="/blog"
+        class="inline-flex items-center gap-1 text-[var(--color-accent)] hover:text-[var(--color-accent-hover)] transition-colors"
+      >
+        ← Back to all articles
+      </a>
+    </footer>
+  </article>
+</Layout>

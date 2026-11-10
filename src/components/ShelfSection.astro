@@ -1,0 +1,152 @@
+---
+import { getCollection, render } from "astro:content";
+
+const allShelfItems = await getCollection("shelf");
+
+// Sort by date if present
+const sortedItems = allShelfItems.sort((a, b) => {
+  const dateA = a.data.date ? a.data.date.valueOf() : 0;
+  const dateB = b.data.date ? b.data.date.valueOf() : 0;
+  return dateB - dateA;
+});
+
+const books = sortedItems.filter((item) => item.data.type === "book");
+const music = sortedItems.filter((item) => item.data.type === "music");
+
+const renderedBooks = await Promise.all(
+  books.map(async (entry) => {
+    const { Content } = await render(entry);
+    return { entry, Content };
+  })
+);
+
+const renderedMusic = await Promise.all(
+  music.map(async (entry) => {
+    const { Content } = await render(entry);
+    return { entry, Content };
+  })
+);
+---
+
+<section id="shelf" class="px-6 py-20 max-w-4xl mx-auto border-t border-[var(--color-border)]/60">
+  <!-- Clean, human header -->
+  <div class="mb-10">
+    <h2 class="text-2xl sm:text-3xl font-semibold tracking-tight text-[var(--color-heading)] [text-wrap:balance]">
+      Reading & Music
+    </h2>
+    <p class="text-sm text-[var(--color-muted)] mt-1 [text-wrap:pretty]">
+      Things I'm reading and listening to right now.
+    </p>
+  </div>
+
+  <!-- Two column split -->
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-10 sm:gap-12 items-start">
+    <!-- Books -->
+    <div class="space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-[var(--color-border)]/60">
+        <h3 class="text-sm font-medium text-[var(--color-heading)]">
+          Books & Novels
+        </h3>
+        <span class="text-xs font-mono text-[var(--color-faint)]">
+          {books.length} {books.length === 1 ? "entry" : "entries"}
+        </span>
+      </div>
+
+      <div class="divide-y divide-[var(--color-border)]/60">
+        {renderedBooks.map(({ entry, Content }) => (
+          <article class="py-5 first:pt-0 last:pb-0">
+            <div class="flex items-baseline justify-between gap-3 mb-1">
+              <div>
+                <h4 class="text-sm sm:text-base font-semibold text-[var(--color-heading)] tracking-tight">
+                  {entry.data.title}
+                </h4>
+                <p class="text-xs text-[var(--color-faint)] mt-0.5">
+                  by {entry.data.creator}
+                  {entry.data.rating && <span class="text-[var(--color-muted)]"> · {entry.data.rating}</span>}
+                </p>
+              </div>
+              {entry.data.status && (
+                <span class="text-xs font-mono text-[var(--color-accent)] whitespace-nowrap">
+                  {entry.data.status}
+                </span>
+              )}
+            </div>
+
+            <div class="text-xs sm:text-sm text-[var(--color-muted)] leading-relaxed mt-2 [text-wrap:pretty]">
+              <Content />
+            </div>
+
+            {entry.data.link && (
+              <div class="mt-2.5 flex items-center text-xs">
+                <a
+                  href={entry.data.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1 text-xs text-[var(--color-accent)] hover:text-[var(--color-accent-hover)] hover:underline transition-colors"
+                >
+                  <span>{entry.data.linkLabel || "Link"}</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+              </div>
+            )}
+          </article>
+        ))}
+      </div>
+    </div>
+
+    <!-- Music -->
+    <div class="space-y-4">
+      <div class="flex items-center justify-between pb-3 border-b border-[var(--color-border)]/60">
+        <h3 class="text-sm font-medium text-[var(--color-heading)]">
+          Music Rotation
+        </h3>
+        <span class="text-xs font-mono text-[#1db954]">
+          Spotify
+        </span>
+      </div>
+
+      <div class="divide-y divide-[var(--color-border)]/60">
+        {renderedMusic.map(({ entry, Content }) => (
+          <article class="py-5 first:pt-0 last:pb-0">
+            <div class="flex items-baseline justify-between gap-3 mb-1">
+              <div>
+                <h4 class="text-sm sm:text-base font-semibold text-[var(--color-heading)] tracking-tight">
+                  {entry.data.title}
+                </h4>
+                <p class="text-xs text-[var(--color-faint)] mt-0.5">
+                  {entry.data.creator}
+                </p>
+              </div>
+              {entry.data.status && (
+                <span class="text-xs font-mono text-[#1db954] whitespace-nowrap">
+                  {entry.data.status}
+                </span>
+              )}
+            </div>
+
+            <div class="text-xs sm:text-sm text-[var(--color-muted)] leading-relaxed mt-2 [text-wrap:pretty]">
+              <Content />
+            </div>
+
+            {entry.data.link && (
+              <div class="mt-2.5 flex items-center text-xs">
+                <a
+                  href={entry.data.link}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="inline-flex items-center gap-1.5 text-xs text-[#1db954] hover:text-[#1ed760] hover:underline transition-colors"
+                >
+                  <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
+                    <path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/>
+                  </svg>
+                  <span>{entry.data.linkLabel || "Open on Spotify"}</span>
+                  <span aria-hidden="true">↗</span>
+                </a>
+              </div>
+            )}
+          </article>
+        ))}
+      </div>
+    </div>
+  </div>
+</section>

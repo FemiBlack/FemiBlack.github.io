@@ -1,0 +1,57 @@
+---
+import { SITE_TITLE } from "../consts";
+import ThemeToggle from "./ThemeToggle.astro";
+---
+
+<header class="w-full border-b border-[var(--color-border)]/60 sticky top-0 z-40 bg-[var(--color-bg)]">
+  <div class="max-w-4xl mx-auto px-6 h-16 flex items-center justify-between">
+    <!-- Brand Wordmark -->
+    <a
+      href="/"
+      class="group flex items-center gap-2 text-base font-medium tracking-tight text-[var(--color-heading)] hover:text-[var(--color-heading)] transition"
+    >
+      <span class="w-2 h-2 rounded-full bg-[var(--color-accent)] group-hover:scale-125 transition-transform duration-200"></span>
+      <span>{SITE_TITLE}</span>
+    </a>
+
+    <!-- Nav Links + Theme Toggle (Tania Rascia inspired simple nav) -->
+    <div class="flex items-center gap-4 sm:gap-6">
+      <nav class="flex items-center gap-4 sm:gap-6 text-sm">
+        <a
+          href="/"
+          class="text-[var(--color-muted)] hover:text-[var(--color-heading)] transition-colors"
+        >
+          Home
+        </a>
+        <a
+          href="/#projects"
+          class="text-[var(--color-muted)] hover:text-[var(--color-heading)] transition-colors"
+        >
+          Projects
+        </a>
+        <a
+          href="/#shelf"
+          class="text-[var(--color-muted)] hover:text-[var(--color-heading)] transition-colors"
+        >
+          Shelf
+        </a>
+        <a
+          href="/blog"
+          class="text-[var(--color-muted)] hover:text-[var(--color-heading)] transition-colors"
+        >
+          Writing
+        </a>
+        <a
+          href="/resume"
+          class="text-[var(--color-muted)] hover:text-[var(--color-accent)] transition-colors"
+        >
+          Resume
+        </a>
+      </nav>
+
+      <div class="h-4 w-px bg-[var(--color-border)]" aria-hidden="true"></div>
+
+      <ThemeToggle />
+    </div>
+  </div>
+</header>

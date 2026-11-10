@@ -1,0 +1,56 @@
+---
+interface Props {
+  title: string;
+  author: string;
+  category?: string;
+  status?: string;
+  rating?: string;
+  link?: string;
+}
+
+const { title, author, category, status = "Finished", rating, link } = Astro.props;
+---
+
+<div class="not-prose my-8 pl-5 py-2 border-l-2 border-[var(--color-accent)] text-[var(--color-body)]">
+  <div class="flex items-baseline justify-between gap-4">
+    <div>
+      <span class="text-[11px] font-mono uppercase tracking-wider text-[var(--color-faint)]">
+        {category || "Reading Log"}
+      </span>
+      <h4 class="text-base sm:text-lg font-semibold text-[var(--color-heading)] tracking-tight mt-0.5">
+        {title}
+      </h4>
+      <p class="text-xs text-[var(--color-faint)]">by {author}</p>
+    </div>
+    {status && (
+      <span class="text-xs font-mono text-[var(--color-accent)] whitespace-nowrap">
+        {status}
+      </span>
+    )}
+  </div>
+
+  <div class="text-xs sm:text-sm text-[var(--color-muted)] leading-relaxed mt-2.5 font-sans">
+    <slot />
+  </div>
+
+  {(link || rating) && (
+    <div class="mt-3 flex items-center justify-between text-xs">
+      {rating && (
+        <span class="text-[11px] font-mono text-[var(--color-faint)]">
+          Rating: <span class="text-[var(--color-accent)]">{rating}</span>
+        </span>
+      )}
+      {link && (
+        <a
+          href={link}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="ml-auto inline-flex items-center gap-1 text-[var(--color-accent)] hover:text-[var(--color-accent-hover)] hover:underline transition-colors"
+        >
+          Book Reference
+          <span aria-hidden="true">↗</span>
+        </a>
+      )}
+    </div>
+  )}
+</div>

@@ -1,0 +1,77 @@
+---
+import type { Project } from "../data/projects";
+
+interface Props {
+  project: Project;
+}
+
+const { project } = Astro.props;
+
+const primaryUrl = project.articleUrl || project.repoUrl || project.demoUrl || "#";
+const isExternal = primaryUrl.startsWith("http");
+---
+
+<article class="group py-6 first:pt-0 last:pb-0">
+  <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 mb-2">
+    <!-- Title & Year -->
+    <div class="flex items-baseline gap-3">
+      {project.year && (
+        <span class="font-mono text-xs text-[var(--color-faint)] tabular-nums">
+          {project.year}
+        </span>
+      )}
+      <h3 class="text-base sm:text-lg font-semibold tracking-tight text-[var(--color-heading)] group-hover:text-[var(--color-accent)] transition-colors">
+        <a
+          href={primaryUrl}
+          target={isExternal ? "_blank" : undefined}
+          rel={isExternal ? "noopener noreferrer" : undefined}
+          class="focus:outline-none focus-visible:underline"
+        >
+          {project.title}
+        </a>
+      </h3>
+    </div>
+
+    <!-- Plain Text Action Links (Tania Rascia inspired) -->
+    <div class="flex items-center gap-3 text-xs font-medium">
+      {project.articleUrl && (
+        <a
+          href={project.articleUrl}
+          class="text-[var(--color-accent)] hover:text-[var(--color-accent-hover)] hover:underline transition-colors"
+        >
+          Article →
+        </a>
+      )}
+      {project.demoUrl && project.demoUrl !== "/" && (
+        <a
+          href={project.demoUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-[var(--color-faint)] hover:text-[var(--color-heading)] hover:underline transition-colors"
+        >
+          Demo ↗
+        </a>
+      )}
+      {project.repoUrl && (
+        <a
+          href={project.repoUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="text-[var(--color-faint)] hover:text-[var(--color-heading)] hover:underline transition-colors"
+        >
+          Source ↗
+        </a>
+      )}
+    </div>
+  </div>
+
+  <!-- Description -->
+  <p class="text-xs sm:text-sm text-[var(--color-muted)] leading-relaxed mb-3 [text-wrap:pretty]">
+    {project.description}
+  </p>
+
+  <!-- Tags as plain subtle text (NO bordered pill boxes) -->
+  <div class="text-xs font-mono text-[var(--color-faint)]">
+    {project.tags.join(" · ")}
+  </div>
+</article>

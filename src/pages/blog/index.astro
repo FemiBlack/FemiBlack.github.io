@@ -1,0 +1,191 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import BlogCard from "../../components/BlogCard.astro";
+import { getCollection } from "astro:content";
+
+const posts = (await getCollection("blog")).sort(
+  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+);
+
+// Count occurrences of each tag
+const tagCounts = posts.reduce<Record<string, number>>((acc, post) => {
+  (post.data.tags || []).forEach((tag) => {
+    acc[tag] = (acc[tag] || 0) + 1;
+  });
+  return acc;
+}, {});
+
+const allTags = Object.keys(tagCounts).sort();
+---
+
+<Layout title="Writing | femiblack" description="Articles and notes on software engineering, books, and systems.">
+  <div class="max-w-4xl mx-auto px-6 py-16">
+    <!-- Header -->
+    <div class="mb-8">
+      <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-[var(--color-heading)] mb-3 [text-wrap:balance]">
+        Writing
+      </h1>
+      <p class="text-base text-[var(--color-muted)] leading-relaxed [text-wrap:pretty]">
+        Articles, walk-throughs, and notes on code, architecture, and other things.
+      </p>
+
+      <!-- Filterable Tags (Subheading removed; toggle to clear) -->
+      {allTags.length > 0 && (
+        <div class="mt-8 pt-6 border-t border-[var(--color-border)]/60">
+          <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs font-mono">
+            <!-- All Button -->
+            <button
+              type="button"
+              data-tag-btn="all"
+              aria-pressed="true"
+              class="cursor-pointer px-2.5 py-1 rounded transition-colors text-[var(--color-accent)] font-semibold bg-[var(--color-surface)] hover:text-[var(--color-heading)]"
+            >
+              All <span class="opacity-70 text-[11px]">({posts.length})</span>
+            </button>
+
+            <!-- Individual Tags -->
+            {allTags.map((tag) => (
+              <button
+                type="button"
+                data-tag-btn={tag}
+                aria-pressed="false"
+                class="cursor-pointer px-2.5 py-1 rounded transition-colors text-[var(--color-muted)] hover:text-[var(--color-heading)] hover:bg-[var(--color-surface)]"
+              >
+                #{tag} <span class="opacity-60 text-[11px]">({tagCounts[tag]})</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+
+    <!-- Empty State for filters with no matches -->
+    <div id="no-matches" class="hidden py-16 text-center text-sm text-[var(--color-muted)]">
+      <p>No articles found matching this topic.</p>
+      <button
+        id="reset-filter-btn"
+        type="button"
+        class="mt-3 text-xs font-mono text-[var(--color-accent)] hover:underline cursor-pointer"
+      >
+        View all articles →
+      </button>
+    </div>
+
+    <!-- Articles List -->
+    <div id="articles-list" class="divide-y divide-[var(--color-border)]/60">
+      {posts.map((post) => (
+        <BlogCard
+          id={post.id}
+          title={post.data.title}
+          description={post.data.description}
+          postedAt={post.data.pubDate}
+          tags={post.data.tags}
+          heroImage={post.data.heroImage}
+        />
+      ))}
+    </div>
+  </div>
+</Layout>
+
+<script is:inline>
+  (function () {
+    const tagButtons = document.querySelectorAll("[data-tag-btn]");
+    const articles = document.querySelectorAll("article[data-tags]");
+    const resetBtn = document.getElementById("reset-filter-btn");
+    const noMatches = document.getElementById("no-matches");
+
+    function getQueryTag() {
+      const params = new URLSearchParams(window.location.search);
+      const val = params.get("tag");
+      return val ? val.toLowerCase() : null;
+    }
+
+    function applyFilter(selectedTag, updateUrl = true) {
+      let visibleCount = 0;
+      const normalized = selectedTag && selectedTag !== "all" ? selectedTag.toLowerCase() : null;
+
+      articles.forEach((art) => {
+        let tags = [];
+        try {
+          tags = JSON.parse(art.getAttribute("data-tags") || "[]").map((t) => t.toLowerCase());
+        } catch (e) {}
+
+        if (!normalized || tags.includes(normalized)) {
+          art.classList.remove("hidden");
+          visibleCount++;
+        } else {
+          art.classList.add("hidden");
+        }
+      });
+
+      // Update button visual states
+      tagButtons.forEach((btn) => {
+        const btnTag = btn.getAttribute("data-tag-btn")?.toLowerCase();
+        const isActive = (!normalized && btnTag === "all") || (normalized && btnTag === normalized);
+
+        if (isActive) {
+          btn.setAttribute("aria-pressed", "true");
+          btn.classList.add("text-[var(--color-accent)]", "font-semibold", "bg-[var(--color-surface)]");
+          btn.classList.remove("text-[var(--color-muted)]");
+        } else {
+          btn.setAttribute("aria-pressed", "false");
+          btn.classList.remove("text-[var(--color-accent)]", "font-semibold");
+          if (btnTag !== "all") {
+            btn.classList.remove("bg-[var(--color-surface)]");
+          }
+          btn.classList.add("text-[var(--color-muted)]");
+        }
+      });
+
+      // Empty state
+      if (noMatches) {
+        if (visibleCount === 0) {
+          noMatches.classList.remove("hidden");
+        } else {
+          noMatches.classList.add("hidden");
+        }
+      }
+
+      // Update URL
+      if (updateUrl) {
+        const url = new URL(window.location.href);
+        if (normalized) {
+          url.searchParams.set("tag", selectedTag);
+        } else {
+          url.searchParams.delete("tag");
+        }
+        window.history.replaceState({}, "", url.toString());
+      }
+    }
+
+    // Event listeners: Toggle to clear!
+    tagButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const rawTag = btn.getAttribute("data-tag-btn");
+        if (!rawTag) return;
+        const tag = rawTag.toLowerCase();
+        const current = getQueryTag();
+
+        // If clicking 'all', or clicking the currently active tag -> toggle to clear!
+        if (tag === "all" || tag === current) {
+          applyFilter(null, true);
+        } else {
+          applyFilter(rawTag, true);
+        }
+      });
+    });
+
+    resetBtn?.addEventListener("click", () => applyFilter(null, true));
+
+    // Handle back/forward navigation
+    window.addEventListener("popstate", () => {
+      applyFilter(getQueryTag(), false);
+    });
+
+    // Initialize from URL on load
+    const initialTag = getQueryTag();
+    if (initialTag) {
+      applyFilter(initialTag, false);
+    }
+  })();
+</script>

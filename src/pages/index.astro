@@ -1,16 +1,102 @@
 ---
+import Layout from "../layouts/Layout.astro";
+import ProjectCard from "../components/ProjectCard.astro";
+import ShelfSection from "../components/ShelfSection.astro";
+import BlogSection from "../components/BlogSection.astro";
+import { projects } from "../data/projects";
+import { AUTHOR_EMAIL, GITHUB_URL } from "../consts";
 
+const featuredProjects = projects.filter((p) => p.featured);
 ---
 
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<meta name="viewport" content="width=device-width" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro</title>
-	</head>
-	<body>
-		<h1>Astro</h1>
-	</body>
-</html>
+<Layout>
+  <!-- Hero Section -->
+  <section
+    id="home"
+    class="px-6 pt-24 pb-20 max-w-4xl mx-auto"
+  >
+    <h1 class="text-4xl sm:text-5xl font-bold tracking-tight text-[var(--color-heading)] mb-6 leading-tight [text-wrap:balance]">
+      Hey, I'm <span class="text-[var(--color-accent)]">femiblack</span>.
+    </h1>
+
+    <div class="space-y-4 text-base sm:text-lg text-[var(--color-muted)] leading-relaxed max-w-2xl [text-wrap:pretty]">
+      <p>
+        I'm a full-stack developer based in Port Harcourt, Nigeria. Mostly building things with Rust, Vue, and web technologies.
+      </p>
+      <p>
+        Outside of code, I spend a lot of time reading web novels and fiction, listening to music, and occasionally writing down thoughts on whatever I'm exploring.
+      </p>
+    </div>
+
+    <!-- Quick Links -->
+    <div class="mt-8 flex flex-wrap items-center gap-6 text-sm">
+      <a
+        href="#projects"
+        class="text-[var(--color-accent)] hover:text-[var(--color-accent-hover)] transition-colors"
+      >
+        Projects ↓
+      </a>
+      <a
+        href="#shelf"
+        class="text-[var(--color-muted)] hover:text-[var(--color-heading)] transition-colors"
+      >
+        Reading & Music ↓
+      </a>
+      <a
+        href="/blog"
+        class="text-[var(--color-muted)] hover:text-[var(--color-heading)] transition-colors"
+      >
+        Writing →
+      </a>
+      <a
+        href="/resume"
+        class="text-[var(--color-muted)] hover:text-[var(--color-heading)] transition-colors"
+      >
+        Resume ↗
+      </a>
+      <a
+        href={`mailto:${AUTHOR_EMAIL}`}
+        class="text-[var(--color-muted)] hover:text-[var(--color-heading)] transition-colors"
+      >
+        Email ↗
+      </a>
+    </div>
+  </section>
+
+  <!-- Featured Projects Section -->
+  <section id="projects" class="px-6 py-20 max-w-4xl mx-auto border-t border-[var(--color-border)]/60">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+      <div>
+        <h2 class="text-2xl sm:text-3xl font-semibold tracking-tight text-[var(--color-heading)] [text-wrap:balance]">
+          Projects
+        </h2>
+        <p class="text-sm text-[var(--color-muted)] mt-1 [text-wrap:pretty]">
+          A few tools and systems I've built.
+        </p>
+      </div>
+
+      <a
+        href={GITHUB_URL}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center gap-1 text-xs text-[var(--color-muted)] hover:text-[var(--color-heading)] transition-colors self-start sm:self-auto"
+      >
+        <span>GitHub</span>
+        <span aria-hidden="true">↗</span>
+      </a>
+    </div>
+
+    <!-- Stream of Projects (Tania Rascia inspired, zero box clutter) -->
+    <div class="divide-y divide-[var(--color-border)]/60">
+      {featuredProjects.map((project) => (
+        <ProjectCard project={project} />
+      ))}
+    </div>
+  </section>
+
+  <!-- The Shelf Section (Readings & Spotify Rotation from Content Collection) -->
+  <ShelfSection />
+
+  <!-- Blog Preview Section -->
+  <BlogSection />
+</Layout>

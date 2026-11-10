@@ -21,7 +21,16 @@ jobs:
       - name: Checkout your repository using git
         uses: actions/checkout@v4
 
-      - name: Get playwright for mermaid stuff
+      # Cache generated resume PDF across builds
+      - name: Cache Resume PDF
+        uses: actions/cache@v4
+        with:
+          path: |
+            public/resume.pdf
+            .resume-hash
+          key: resume-pdf-${{ hashFiles('src/pages/resume.astro', 'src/consts.ts') }}
+
+      - name: Get playwright for mermaid and resume PDF
         run: npx playwright install --with-deps chromium
 
       - name: Install, build, and upload your site

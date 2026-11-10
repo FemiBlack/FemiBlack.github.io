@@ -7,7 +7,7 @@ import { AUTHOR_NAME, AUTHOR_EMAIL, GITHUB_URL, LINKEDIN_URL } from "../consts";
   title="Resume | Femi Black"
   description="Resume and experience for Femi Black (Software Developer)."
 >
-  <div class="max-w-3xl mx-auto px-6 py-12 sm:py-16">
+  <div class="max-w-3xl mx-auto px-6 py-12 sm:py-16 resume-wrapper">
     <!-- Top Action Bar (hidden on print) -->
     <div
       class="print:hidden flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-12 pb-6 border-b border-[var(--color-border)]/60"
@@ -58,22 +58,22 @@ import { AUTHOR_NAME, AUTHOR_EMAIL, GITHUB_URL, LINKEDIN_URL } from "../consts";
     <article class="text-[var(--color-body)] print:text-black leading-relaxed">
       <!-- Resume Header -->
       <header
-        class="mb-10 pb-8 border-b border-[var(--color-border)]/60 print:border-neutral-300"
+        class="resume-header mb-10 pb-8 border-b border-[var(--color-border)]/60 print:mb-4 print:pb-3 print:border-b print:border-neutral-900"
       >
         <h1
-          class="text-3xl sm:text-4xl font-bold tracking-tight text-[var(--color-heading)] print:text-black mb-2"
+          class="text-3xl sm:text-4xl font-bold tracking-tight text-[var(--color-heading)] print:text-2xl print:font-bold print:tracking-tight print:text-black mb-1"
         >
           {AUTHOR_NAME}
         </h1>
         <p
-          class="text-base text-[var(--color-accent)] print:text-neutral-800 font-medium mb-4"
+          class="text-base text-[var(--color-accent)] print:text-xs print:font-semibold print:text-neutral-700 font-medium mb-3 print:mb-2"
         >
           Software Developer
         </p>
 
-        <!-- Contact Links (clean inline format inspired by Tania Rascia) -->
+        <!-- Contact Links (clean inline format inspired by Tania Rascia and David Teather) -->
         <div
-          class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--color-faint)] print:text-neutral-600 font-mono"
+          class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--color-faint)] print:text-[11px] print:text-neutral-700 font-mono"
         >
           <a
             href={`mailto:${AUTHOR_EMAIL}`}
@@ -180,7 +180,7 @@ import { AUTHOR_NAME, AUTHOR_EMAIL, GITHUB_URL, LINKEDIN_URL } from "../consts";
         <div class="space-y-8">
           <div>
             <div
-              class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 mb-1"
+              class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 mb-1 print:flex-row print:items-baseline print:mb-0.5"
             >
               <h3
                 class="text-base font-semibold text-[var(--color-heading)] print:text-black"
@@ -228,7 +228,7 @@ import { AUTHOR_NAME, AUTHOR_EMAIL, GITHUB_URL, LINKEDIN_URL } from "../consts";
 
           <div>
             <div
-              class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 mb-1"
+              class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 mb-1 print:flex-row print:items-baseline print:mb-0.5"
             >
               <h3
                 class="text-base font-semibold text-[var(--color-heading)] print:text-black"
@@ -288,7 +288,7 @@ import { AUTHOR_NAME, AUTHOR_EMAIL, GITHUB_URL, LINKEDIN_URL } from "../consts";
           <div>
             <div class="flex items-baseline justify-between gap-2">
               <span
-                class="font-medium text-[var(--color-heading)] print:text-black"
+                class="font-medium text-[var(--color-heading)] print:text-black project-name"
               >
                 Cross-Platform Novel Reader
               </span>
@@ -313,7 +313,7 @@ import { AUTHOR_NAME, AUTHOR_EMAIL, GITHUB_URL, LINKEDIN_URL } from "../consts";
           <div>
             <div class="flex items-baseline justify-between gap-2">
               <span
-                class="font-medium text-[var(--color-heading)] print:text-black"
+                class="font-medium text-[var(--color-heading)] print:text-black project-name"
               >
                 Service Life Database
               </span>
@@ -339,7 +339,7 @@ import { AUTHOR_NAME, AUTHOR_EMAIL, GITHUB_URL, LINKEDIN_URL } from "../consts";
           <div>
             <div class="flex items-baseline justify-between gap-2">
               <span
-                class="font-medium text-[var(--color-heading)] print:text-black"
+                class="font-medium text-[var(--color-heading)] print:text-black project-name"
               >
                 femiblack.blog
               </span>
@@ -365,7 +365,7 @@ import { AUTHOR_NAME, AUTHOR_EMAIL, GITHUB_URL, LINKEDIN_URL } from "../consts";
           <div>
             <div class="flex items-baseline justify-between gap-2">
               <span
-                class="font-medium text-[var(--color-heading)] print:text-black"
+                class="font-medium text-[var(--color-heading)] print:text-black project-name"
               >
                 College Week Voting
               </span>
@@ -399,11 +399,11 @@ import { AUTHOR_NAME, AUTHOR_EMAIL, GITHUB_URL, LINKEDIN_URL } from "../consts";
           Education
         </h2>
         <div
-          class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 text-xs sm:text-sm"
+          class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 text-xs sm:text-sm print:flex-row print:items-baseline print:mb-0.5"
         >
           <div>
             <span
-              class="font-medium text-[var(--color-heading)] print:text-black block"
+              class="font-medium text-[var(--color-heading)] print:text-black block degree-name"
             >
               Bachelor's Degree
             </span>
@@ -423,14 +423,131 @@ import { AUTHOR_NAME, AUTHOR_EMAIL, GITHUB_URL, LINKEDIN_URL } from "../consts";
 </Layout>
 
 <style>
+  @page {
+    size: A4;
+    margin: 12mm 14mm;
+  }
+
   @media print {
+    /* 1. Universal Base Typography */
     :global(body) {
       background-color: white !important;
-      color: black !important;
+      color: #111827 !important;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+      font-size: 8.75pt !important;
+      line-height: 1.42 !important;
     }
-    :global(header),
-    :global(footer) {
+
+    :global(body > header),
+    :global(body > footer) {
       display: none !important;
+    }
+
+    :global(.resume-wrapper) {
+      max-width: 100% !important;
+      padding: 0 !important;
+      margin: 0 !important;
+    }
+
+    /* Standardize all body, bio, list, and description text */
+    p,
+    li,
+    span {
+      font-size: 8.75pt !important;
+      line-height: 1.42 !important;
+    }
+
+    /* 2. Resume Header */
+    .resume-header {
+      margin-bottom: 9px !important;
+      padding-bottom: 6px !important;
+      border-bottom: 1.5px solid #111827 !important;
+    }
+
+    .resume-header h1 {
+      font-size: 20pt !important;
+      font-weight: 800 !important;
+      line-height: 1.1 !important;
+      margin-bottom: 3px !important;
+      letter-spacing: -0.02em !important;
+    }
+
+    .resume-header p {
+      font-size: 9.5pt !important;
+      font-weight: 600 !important;
+      color: #374151 !important;
+      margin-bottom: 4px !important;
+    }
+
+    .resume-header a,
+    .resume-header div span {
+      font-size: 8.5pt !important;
+      font-family: inherit !important;
+      color: #4b5563 !important;
+    }
+
+    /* 3. Section Headings (Uniform, Crisp Divider) */
+    h2 {
+      border-bottom: 1px solid #111827 !important;
+      text-transform: uppercase !important;
+      letter-spacing: 0.06em !important;
+      font-size: 9.5pt !important;
+      font-weight: 700 !important;
+      padding-bottom: 2px !important;
+      margin-bottom: 6px !important;
+      margin-top: 10px !important;
+      color: #111827 !important;
+    }
+
+    /* 4. Entry Titles (Job titles, Project names, Degrees) */
+    h3,
+    .project-name,
+    .degree-name {
+      font-size: 9.25pt !important;
+      font-weight: 700 !important;
+      color: #111827 !important;
+    }
+
+    /* 5. Subtitles & Dates */
+    .font-mono {
+      font-family: inherit !important;
+      font-size: 8.5pt !important;
+      font-weight: 500 !important;
+      color: #4b5563 !important;
+    }
+
+    /* 6. Spacing & Breathing Room */
+    section {
+      break-inside: avoid;
+      page-break-inside: avoid;
+      margin-bottom: 8px !important;
+    }
+
+    .space-y-8 > :not([hidden]) ~ :not([hidden]) {
+      margin-top: 7px !important;
+    }
+    .space-y-5 > :not([hidden]) ~ :not([hidden]) {
+      margin-top: 5px !important;
+    }
+    .space-y-2 > :not([hidden]) ~ :not([hidden]) {
+      margin-top: 3px !important;
+    }
+
+    ul {
+      margin-top: 3px !important;
+      margin-bottom: 4px !important;
+      padding-left: 14px !important;
+    }
+
+    li {
+      margin-bottom: 2.5px !important;
+      line-height: 1.4 !important;
+    }
+
+    a {
+      text-decoration: none !important;
+      color: inherit !important;
     }
   }
 </style>

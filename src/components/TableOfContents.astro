@@ -1,0 +1,66 @@
+---
+interface Props {
+  headings: { depth: number; slug: string; text: string }[];
+  isMobile?: boolean;
+}
+
+const { headings, isMobile = false } = Astro.props;
+
+// Filter out h1 (post title) and deep subheadings beyond depth 4
+const filtered = headings.filter((h) => h.depth >= 2 && h.depth <= 4);
+const toc = filtered.length > 0 ? filtered : headings.filter((h) => h.depth <= 3);
+
+if (toc.length === 0) return null;
+
+const minDepth = Math.min(...toc.map((h) => h.depth));
+---
+
+<nav aria-label="Table of contents" class={isMobile ? "toc-mobile" : "toc-desktop"}>
+  {
+    !isMobile && (
+      <h2 class="text-sm font-semibold tracking-tight text-[var(--color-heading)] mb-3 pb-2 border-b border-[var(--color-border)]/60">
+        On this page
+      </h2>
+    )
+  }
+
+  <ul class="space-y-1 border-l border-[var(--color-border)]/50 pl-2.5">
+    {
+      toc.map((heading) => {
+        const level = heading.depth - minDepth;
+        return (
+          <li>
+            <a
+              href={`#${heading.slug}`}
+              data-toc-link={heading.slug}
+              class:list={[
+                "toc-link block transition-colors duration-150 leading-snug py-1 text-[var(--color-muted)] hover:text-[var(--color-heading)]",
+                level === 0 && "font-medium text-[13px]",
+                level === 1 && "pl-3 text-[12px] text-[var(--color-faint)]",
+                level >= 2 && "pl-5 text-[11px] text-[var(--color-faint)]",
+              ]}
+            >
+              {heading.text}
+            </a>
+          </li>
+        );
+      })
+    }
+  </ul>
+
+  {
+    !isMobile && (
+      <div class="mt-6 pt-3 border-t border-[var(--color-border)]/40">
+        <button
+          type="button"
+          id="toc-back-to-top"
+          class="inline-flex items-center gap-1.5 font-mono text-[11px] text-[var(--color-faint)] hover:text-[var(--color-accent)] transition-colors cursor-pointer select-none"
+        >
+          <span aria-hidden="true">↑</span>
+          <span>Back to top</span>
+        </button>
+      </div>
+    )
+  }
+</nav>
+

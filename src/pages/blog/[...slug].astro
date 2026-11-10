@@ -6,9 +6,12 @@ import Layout from "../../layouts/Layout.astro";
 import FormattedDate from "../../components/FormattedDate.astro";
 import BookCard from "../../components/mdx/BookCard.astro";
 import MusicCard from "../../components/mdx/MusicCard.astro";
+import Figure from "../../components/mdx/Figure.astro";
 import Giscus from "../../components/Giscus.astro";
+import TableOfContents from "../../components/TableOfContents.astro";
 import { GISCUS } from "../../consts";
 import { render } from "astro:content";
+import { parseAttribution } from "../../utils/attribution";
 
 export async function getStaticPaths() {
   const posts = await getCollection("blog");
@@ -20,13 +23,17 @@ export async function getStaticPaths() {
 type Props = CollectionEntry<"blog">;
 
 const post = Astro.props;
-const { Content } = await render(post);
+const { Content, headings } = await render(post);
 
 const showComments = post.data.comments ?? GISCUS.enabledByDefault;
 
 const hasValidImage =
   Boolean(post.data.heroImage?.src) &&
   fs.existsSync(path.join(process.cwd(), "public", post.data.heroImage!.src));
+
+const tocHeadings =
+  headings?.filter((h) => h.depth >= 2 && h.depth <= 4) ?? [];
+const hasToc = tocHeadings.length >= 2;
 ---
 
 <Layout
@@ -34,44 +41,66 @@ const hasValidImage =
   description={post.data.description}
   image={hasValidImage ? post.data.heroImage?.src : undefined}
 >
-  <article class="max-w-3xl mx-auto px-6 py-14">
-    <!-- Back to archive navigation -->
-    <div class="mb-10">
-      <a
-        href="/blog"
-        class="inline-flex items-center gap-1.5 text-xs font-mono text-[var(--color-muted)] hover:text-[var(--color-accent)] transition-colors"
-      >
-        <span aria-hidden="true">←</span>
-        Back to Writing
-      </a>
-    </div>
+  <div
+    class:list={[
+      "w-full px-6 py-14 mx-auto",
+      hasToc ? "max-w-6xl" : "max-w-3xl",
+    ]}
+  >
+    <div
+      class:list={[
+        hasToc &&
+          "xl:grid xl:grid-cols-[minmax(0,1fr)_260px] xl:gap-14",
+      ]}
+    >
+      <article class="min-w-0 max-w-3xl w-full mx-auto">
+        <!-- Back to archive navigation -->
+        <div class="mb-10">
+          <a
+            href="/blog"
+            class="inline-flex items-center gap-1.5 text-xs font-mono text-[var(--color-muted)] hover:text-[var(--color-accent)] transition-colors"
+          >
+            <span aria-hidden="true">←</span>
+            Back to Writing
+          </a>
+        </div>
 
     <!-- Article Header -->
     <header class="mb-12 pb-8 border-b border-[var(--color-border)]/60">
       <!-- Date & Interactive Tags -->
-      <div class="flex flex-wrap items-center gap-3 text-xs text-[var(--color-muted)] mb-4">
+      <div
+        class="flex flex-wrap items-center gap-3 text-xs text-[var(--color-muted)] mb-4"
+      >
         <FormattedDate date={new Date(post.data.pubDate)} />
-        {post.data.updatedDate && (
-          <span>(Updated <FormattedDate date={new Date(post.data.updatedDate)} />)</span>
-        )}
-        {post.data.tags && post.data.tags.length > 0 && (
-          <div class="flex flex-wrap items-center gap-2 font-mono">
-            <span class="text-[var(--color-border)]">·</span>
-            {post.data.tags.map((tag) => (
-              <a
-                href={`/blog?tag=${encodeURIComponent(tag)}`}
-                class="text-[var(--color-faint)] hover:text-[var(--color-accent)] hover:underline transition-colors"
-                title={`View all articles tagged #${tag}`}
-              >
-                #{tag}
-              </a>
-            ))}
-          </div>
-        )}
+        {
+          post.data.updatedDate && (
+            <span>
+              (Updated <FormattedDate date={new Date(post.data.updatedDate)} />)
+            </span>
+          )
+        }
+        {
+          post.data.tags && post.data.tags.length > 0 && (
+            <div class="flex flex-wrap items-center gap-2 font-mono">
+              <span class="text-[var(--color-border)]">·</span>
+              {post.data.tags.map((tag) => (
+                <a
+                  href={`/blog?tag=${encodeURIComponent(tag)}`}
+                  class="text-[var(--color-faint)] hover:text-[var(--color-accent)] hover:underline transition-colors"
+                  title={`View all articles tagged #${tag}`}
+                >
+                  #{tag}
+                </a>
+              ))}
+            </div>
+          )
+        }
       </div>
 
       <!-- Title -->
-      <h1 class="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[var(--color-heading)] mb-4 leading-tight">
+      <h1
+        class="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[var(--color-heading)] mb-4 leading-tight"
+      >
         {post.data.title}
       </h1>
 
@@ -81,38 +110,137 @@ const hasValidImage =
       </p>
 
       <!-- Optional Hero Image (rendered only when asset truly exists on disk) -->
-      {hasValidImage && post.data.heroImage && (
-        <div class="mt-8 rounded-lg overflow-hidden border border-[var(--color-border)]/60 bg-[var(--color-surface)]">
-          <img
-            src={post.data.heroImage.src}
-            alt={post.data.heroImage.alt || post.data.title}
-            class="w-full h-auto max-h-[420px] object-cover"
-          />
-        </div>
-      )}
+      {
+        hasValidImage &&
+          post.data.heroImage &&
+          (() => {
+            const hero = post.data.heroImage;
+            const parsedAttr = parseAttribution(hero.attribution, hero.credit);
+            const hasCaptionOrAttr = Boolean(hero.caption || parsedAttr);
+
+            return (
+              <figure class="mt-8 rounded-lg overflow-hidden border border-[var(--color-border)]/60 bg-[var(--color-surface)]">
+                <img
+                  src={hero.src}
+                  alt={hero.alt || post.data.title}
+                  class="w-full h-auto max-h-[440px] object-cover"
+                />
+                {hasCaptionOrAttr && (
+                  <figcaption class="px-4 py-2.5 bg-[var(--color-surface)] border-t border-[var(--color-border)]/50 flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5 text-xs">
+                    {hero.caption ? (
+                      <span class="text-[var(--color-muted)] font-sans">
+                        {hero.caption}
+                      </span>
+                    ) : (
+                      <span />
+                    )}
+                    {parsedAttr && (
+                      <span class="inline-flex items-center gap-1.5 text-[11px] font-mono text-[var(--color-faint)] ml-auto">
+                        {parsedAttr.isAi ? (
+                          <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-[var(--color-accent)]/10 text-[var(--color-accent)] border border-[var(--color-accent)]/20 text-[10px] font-medium tracking-wide uppercase">
+                            <svg
+                              class="w-3 h-3"
+                              fill="none"
+                              viewBox="0 0 24 24"
+                              stroke="currentColor"
+                              stroke-width="2"
+                              aria-hidden="true"
+                            >
+                              <path
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456z"
+                              />
+                            </svg>
+                            AI
+                          </span>
+                        ) : (
+                          <svg
+                            class="w-3.5 h-3.5 text-[var(--color-faint)] shrink-0"
+                            viewBox="0 0 24 24"
+                            fill="none"
+                            stroke="currentColor"
+                            stroke-width="2"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            aria-hidden="true"
+                          >
+                            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                            <circle cx="12" cy="13" r="4" />
+                          </svg>
+                        )}
+                        {parsedAttr.url ? (
+                          <a
+                            href={parsedAttr.url}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            class="hover:text-[var(--color-accent)] underline underline-offset-2 transition-colors"
+                          >
+                            {parsedAttr.text}
+                          </a>
+                        ) : (
+                          <span>{parsedAttr.text}</span>
+                        )}
+                      </span>
+                    )}
+                  </figcaption>
+                )}
+              </figure>
+            );
+          })()
+      }
     </header>
 
+    <!-- Mobile Collapsible Table of Contents (hidden on desktop) -->
+    {
+      hasToc && (
+        <details class="xl:hidden my-8 rounded-lg border border-[var(--color-border)]/60 bg-[var(--color-surface)]/50 p-4 transition-colors group">
+          <summary class="flex items-center justify-between cursor-pointer list-none select-none text-sm font-semibold tracking-tight text-[var(--color-heading)] py-0.5">
+            <span class="flex items-center gap-2">
+              <span>Table of contents</span>
+              <span class="text-xs text-[var(--color-muted)] font-normal font-sans">
+                ({tocHeadings.length})
+              </span>
+            </span>
+            <span class="text-xs text-[var(--color-muted)] group-open:rotate-180 transition-transform">
+              ▼
+            </span>
+          </summary>
+          <div class="mt-3.5 pt-3 border-t border-[var(--color-border)]/50">
+            <TableOfContents headings={headings} isMobile={true} />
+          </div>
+        </details>
+      )
+    }
+
     <!-- Post Body -->
-    <div class="prose max-w-none prose-headings:font-semibold prose-headings:tracking-tight prose-headings:text-[var(--color-heading)] prose-p:text-[var(--color-body)] prose-p:leading-relaxed prose-a:text-[var(--color-accent)] prose-a:no-underline hover:prose-a:underline prose-code:font-mono prose-code:text-[var(--color-accent)] prose-code:bg-[var(--color-surface)] prose-code:px-1 prose-code:py-0.5 prose-code:rounded prose-pre:bg-[var(--color-surface)] prose-pre:border prose-pre:border-[var(--color-border)]/60 prose-hr:border-[var(--color-border)]/60 prose-blockquote:border-l-[var(--color-accent)] prose-blockquote:text-[var(--color-muted)]">
-      <Content components={{ BookCard, MusicCard }} />
+    <div
+      class="prose max-w-none prose-headings:font-semibold prose-headings:tracking-tight prose-headings:text-[var(--color-heading)] prose-p:text-[var(--color-body)] prose-p:leading-relaxed prose-a:text-[var(--color-accent)] prose-a:underline prose-a:underline-offset-2 prose-a:decoration-[var(--color-accent)]/40 hover:prose-a:decoration-[var(--color-accent)] prose-strong:text-[var(--color-heading)] prose-hr:border-[var(--color-border)]/60 prose-blockquote:border-l-[var(--color-accent)] prose-blockquote:text-[var(--color-muted)]"
+    >
+      <Content components={{ BookCard, MusicCard, Figure }} />
     </div>
 
     <!-- Article Footer with interactive tags + back link -->
-    <footer class="mt-16 pt-8 border-t border-[var(--color-border)]/60 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[var(--color-muted)]">
+    <footer
+      class="mt-16 pt-8 border-t border-[var(--color-border)]/60 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-[var(--color-muted)]"
+    >
       <div>
         <span>Written by femiblack</span>
-        {post.data.tags && post.data.tags.length > 0 && (
-          <span class="ml-2 font-mono text-[var(--color-faint)]">
-            in {post.data.tags.map((tag) => (
-              <a
-                href={`/blog?tag=${encodeURIComponent(tag)}`}
-                class="hover:text-[var(--color-accent)] hover:underline ml-1"
-              >
-                #{tag}
-              </a>
-            ))}
-          </span>
-        )}
+        {
+          post.data.tags && post.data.tags.length > 0 && (
+            <span class="ml-2 font-mono text-[var(--color-faint)]">
+              in{" "}
+              {post.data.tags.map((tag) => (
+                <a
+                  href={`/blog?tag=${encodeURIComponent(tag)}`}
+                  class="hover:text-[var(--color-accent)] hover:underline ml-1"
+                >
+                  #{tag}
+                </a>
+              ))}
+            </span>
+          )
+        }
       </div>
       <a
         href="/blog"
@@ -125,4 +253,150 @@ const hasValidImage =
     <!-- Comments Section -->
     {showComments && <Giscus />}
   </article>
+
+  <!-- Desktop Sticky Table of Contents (shown on xl+ screens) -->
+  {
+    hasToc && (
+      <aside class="hidden xl:block">
+        <div class="sticky top-24 max-h-[calc(100vh-8rem)] overflow-y-auto pr-2">
+          <TableOfContents headings={headings} />
+        </div>
+      </aside>
+    )
+  }
+  </div>
+</div>
+  <script is:inline>
+    (function () {
+      // 1. Heading anchor click: copy link URL to clipboard and show visual feedback
+      document.addEventListener("click", function (e) {
+        var anchor = e.target.closest(".heading-anchor");
+        if (!anchor) return;
+        var href = anchor.getAttribute("href");
+        if (!href) return;
+
+        var fullUrl = window.location.origin + window.location.pathname + href;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(fullUrl).then(function () {
+            var icon = anchor.querySelector(".heading-anchor-icon");
+            if (icon && !icon.dataset.originalSvg) {
+              icon.dataset.originalSvg = icon.innerHTML;
+              icon.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="text-emerald-500"><polyline points="20 6 9 17 4 12"></polyline></svg>';
+              setTimeout(function () {
+                if (icon.dataset.originalSvg) {
+                  icon.innerHTML = icon.dataset.originalSvg;
+                  delete icon.dataset.originalSvg;
+                }
+              }, 1600);
+            }
+          }).catch(function () {});
+        }
+      });
+
+      // 2. Table of Contents: Scrollspy, back-to-top, and mobile auto-collapse
+      function setupToc() {
+        var links = Array.prototype.slice.call(document.querySelectorAll("[data-toc-link]"));
+        if (!links.length) return;
+
+        // Auto collapse mobile TOC details when a link is clicked
+        document.querySelectorAll(".toc-mobile a").forEach(function (link) {
+          link.addEventListener("click", function () {
+            var details = link.closest("details");
+            if (details) {
+              details.removeAttribute("open");
+            }
+          });
+        });
+
+        // Back to top button
+        var backToTopBtn = document.getElementById("toc-back-to-top");
+        if (backToTopBtn) {
+          backToTopBtn.addEventListener("click", function () {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+            if (history.pushState) {
+              history.pushState(null, "", window.location.pathname);
+            }
+          });
+        }
+
+        var headingEls = links.map(function (link) {
+          var slug = link.getAttribute("data-toc-link");
+          return document.getElementById(slug);
+        }).filter(Boolean);
+
+        if (!headingEls.length) return;
+
+        var activeSlug = null;
+        function setActive(slug) {
+          if (activeSlug === slug) return;
+          activeSlug = slug;
+          links.forEach(function (link) {
+            var isMatch = link.getAttribute("data-toc-link") === slug;
+            if (isMatch) {
+              link.classList.add("is-active");
+              link.setAttribute("aria-current", "true");
+            } else {
+              link.classList.remove("is-active");
+              link.removeAttribute("aria-current");
+            }
+          });
+        }
+
+        function onScroll() {
+          var offset = 120;
+          var current = null;
+
+          for (var i = 0; i < headingEls.length; i++) {
+            var h = headingEls[i];
+            var top = h.getBoundingClientRect().top;
+            if (top <= offset) {
+              current = h.id;
+            } else {
+              break;
+            }
+          }
+
+          if (current) {
+            setActive(current);
+          } else if (headingEls.length > 0 && headingEls[0].getBoundingClientRect().top > offset) {
+            setActive(null);
+          }
+        }
+
+        window.addEventListener("scroll", onScroll, { passive: true });
+        onScroll();
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", setupToc);
+      } else {
+        setupToc();
+      }
+
+      // 3. Diagram dark/light synchronization
+      function syncDiagrams() {
+        var theme = document.documentElement.getAttribute("data-theme");
+        document.querySelectorAll("picture > source").forEach(function (s) {
+          if (
+            s.dataset.diagramMedia === undefined &&
+            s.media.includes("prefers-color-scheme: dark")
+          ) {
+            s.dataset.diagramMedia = s.media;
+          }
+          if (s.dataset.diagramMedia === undefined) return;
+          s.media =
+            theme === "dark"
+              ? "all"
+              : theme === "light"
+                ? "not all"
+                : s.dataset.diagramMedia;
+        });
+      }
+      syncDiagrams();
+      new MutationObserver(syncDiagrams).observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ["data-theme"],
+      });
+    })();
+  </script>
 </Layout>

@@ -16,30 +16,30 @@
 }
 
 html[data-theme="light"] {
-  /* Light Mode (Tania Rascia / Paper style) */
-  --color-bg: #faf9f5;
-  --color-surface: #f2efe9;
-  --color-border: #e5e2da;
-  --color-heading: #181716;
-  --color-body: #2f2d2a;
-  --color-muted: #63615b;
-  --color-faint: #797770;
-  --color-accent: #d97706;
-  --color-accent-hover: #b45309;
+  /* High-contrast, crisp warm paper light theme */
+  --color-bg: #ffffff;
+  --color-surface: #f5f5f4;
+  --color-border: #e7e5e4;
+  --color-heading: #1c1917;
+  --color-body: #292524;
+  --color-muted: #57534e;
+  --color-faint: #78716c;
+  --color-accent: #b45309;
+  --color-accent-hover: #92400e;
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: light) {
   html:not([data-theme="dark"]) {
-    --color-bg: #faf9f5;
-    --color-surface: #f2efe9;
-    --color-border: #e5e2da;
-    --color-heading: #181716;
-    --color-body: #2f2d2a;
-    --color-muted: #63615b;
-    --color-faint: #797770;
-    --color-accent: #d97706;
-    --color-accent-hover: #b45309;
+    --color-bg: #ffffff;
+    --color-surface: #f5f5f4;
+    --color-border: #e7e5e4;
+    --color-heading: #1c1917;
+    --color-body: #292524;
+    --color-muted: #57534e;
+    --color-faint: #78716c;
+    --color-accent: #b45309;
+    --color-accent-hover: #92400e;
     color-scheme: light;
   }
 }
@@ -104,3 +104,209 @@ html[data-theme="light"] {
     outline-offset: 2px;
   }
 }
+
+/* ==========================================================================
+   Typography & Prose Theming
+   ========================================================================== */
+
+.prose {
+  --tw-prose-body: var(--color-body);
+  --tw-prose-headings: var(--color-heading);
+  --tw-prose-lead: var(--color-body);
+  --tw-prose-links: var(--color-accent);
+  --tw-prose-bold: var(--color-heading);
+  --tw-prose-counters: var(--color-muted);
+  --tw-prose-bullets: var(--color-accent);
+  --tw-prose-hr: var(--color-border);
+  --tw-prose-quotes: var(--color-body);
+  --tw-prose-quote-borders: var(--color-accent);
+  --tw-prose-captions: var(--color-muted);
+  --tw-prose-code: var(--color-heading);
+  --tw-prose-th-borders: var(--color-border);
+  --tw-prose-td-borders: var(--color-border);
+  color: var(--color-body) !important;
+}
+
+.prose :where(p, li, ul, ol, dd, figcaption) {
+  color: var(--color-body) !important;
+}
+
+.prose :where(strong, b, h1, h2, h3, h4, h5, h6, th) {
+  color: var(--color-heading) !important;
+}
+
+.prose :where(a) {
+  color: var(--color-accent);
+}
+
+/* ==========================================================================
+   Heading Anchor Links & Table of Contents
+   ========================================================================== */
+
+.prose :where(h1, h2, h3, h4, h5, h6) {
+  scroll-margin-top: 5.5rem;
+}
+
+.heading-anchor {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 0.5rem;
+  opacity: 0;
+  text-decoration: none !important;
+  color: var(--color-faint) !important;
+  border-bottom: none !important;
+  transition: opacity 0.15s ease, color 0.15s ease, transform 0.15s ease;
+  vertical-align: middle;
+  cursor: pointer;
+}
+
+.heading-anchor:hover {
+  color: var(--color-accent) !important;
+}
+
+.prose :where(h1, h2, h3, h4, h5, h6):hover .heading-anchor,
+.heading-anchor:focus-visible {
+  opacity: 1;
+}
+
+.heading-anchor-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.heading-anchor-icon svg {
+  width: 0.82em;
+  height: 0.82em;
+  stroke-width: 2.25;
+}
+
+/* Table of Contents Styling */
+.toc-link {
+  text-decoration: none !important;
+  position: relative;
+}
+
+.toc-link.is-active {
+  color: var(--color-accent) !important;
+  font-weight: 600;
+}
+
+.toc-desktop {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-border) transparent;
+}
+
+.toc-desktop::-webkit-scrollbar {
+  width: 4px;
+}
+
+.toc-desktop::-webkit-scrollbar-thumb {
+  background-color: var(--color-border);
+  border-radius: 9999px;
+}
+
+/* ==========================================================================
+   Figure & Figcaption Styling
+   ========================================================================== */
+
+.prose figure {
+  margin-top: 2rem !important;
+  margin-bottom: 2rem !important;
+  border-radius: 0.5rem;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+}
+
+.prose figure img {
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+  border-radius: 0 !important;
+  width: 100%;
+}
+
+.prose figcaption {
+  padding: 0.625rem 1rem !important;
+  margin-top: 0 !important;
+  font-size: 0.75rem !important;
+  color: var(--color-muted) !important;
+  border-top: 1px solid var(--color-border);
+  background-color: var(--color-surface);
+}
+
+/* ==========================================================================
+   Syntax Highlighting & Code Block Refinement
+   ========================================================================== */
+
+/* Shiki Dual-Theme (Light + Dark) Support */
+html[data-theme="dark"] .astro-code,
+html:not([data-theme="light"]) .astro-code {
+  color: var(--shiki-dark) !important;
+  background-color: var(--shiki-dark-bg) !important;
+}
+
+html[data-theme="dark"] .astro-code span,
+html:not([data-theme="light"]) .astro-code span {
+  color: var(--shiki-dark) !important;
+  font-style: var(--shiki-dark-font-style, inherit) !important;
+  font-weight: var(--shiki-dark-font-weight, inherit) !important;
+  text-decoration: var(--shiki-dark-text-decoration, inherit) !important;
+}
+
+/* Code block container styling */
+.prose pre,
+pre.astro-code {
+  border: 1px solid var(--color-border) !important;
+  border-radius: 0.5rem !important;
+  padding: 1rem 1.25rem !important;
+  margin-top: 1.5rem !important;
+  margin-bottom: 1.5rem !important;
+  overflow-x: auto;
+  font-size: 0.875rem !important;
+  line-height: 1.7 !important;
+  font-family: var(--font-mono) !important;
+}
+
+/* Light mode code block background */
+html[data-theme="light"] pre.astro-code {
+  background-color: #f6f8fa !important;
+}
+
+/* Remove ANY default line/token highlighting inside code blocks */
+.prose pre code,
+pre.astro-code code,
+.prose pre code span,
+pre.astro-code code span,
+.prose pre .line,
+pre.astro-code .line {
+  background: transparent !important;
+  background-color: transparent !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: none !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  font-weight: inherit !important;
+}
+
+/* Remove default backticks / quotes from typography inline code */
+.prose :where(code):not(:where([class~="not-prose"], [class~="not-prose"] *))::before,
+.prose :where(code):not(:where([class~="not-prose"], [class~="not-prose"] *))::after {
+  content: "" !important;
+}
+
+/* Clean, crisp inline code (only when outside a pre block) */
+.prose :not(pre) > code {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  font-weight: 500;
+  color: var(--color-heading);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  padding: 0.15em 0.38em;
+  border-radius: 0.25rem;
+  white-space: break-spaces;
+}
+

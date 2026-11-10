@@ -1,6 +1,17 @@
 import { glob } from "astro/loaders";
 import { defineCollection, z } from "astro:content";
 
+const imageAttributionSchema = z.union([
+  z.string(),
+  z.object({
+    text: z.string().optional(),
+    author: z.string().optional(),
+    source: z.string().optional(),
+    url: z.string().optional(),
+    isAi: z.boolean().optional(),
+  }),
+]);
+
 const blog = defineCollection({
   loader: glob({ base: "./src/content/blog", pattern: "**/*.{md,mdx}" }),
   schema: z.object({
@@ -11,7 +22,10 @@ const blog = defineCollection({
     heroImage: z
       .object({
         src: z.string(),
-        alt: z.string(),
+        alt: z.string().optional().default(""),
+        caption: z.string().optional(),
+        attribution: imageAttributionSchema.optional(),
+        credit: imageAttributionSchema.optional(),
       })
       .optional(),
     tags: z.array(z.string()),

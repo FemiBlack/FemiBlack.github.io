@@ -1,0 +1,322 @@
+---
+title: "Building a cross-platform Rust application with Tauri and Vue"
+description: "Architecture notes on building a unified reader app across web, desktop, and mobile from a single codebase."
+pubDate: "Mar 10 2026"
+# heroImage:
+#   src: "/tauri-vue-merged.png"
+#   alt: "Tauri and Vue Architecture Diagram"
+tags: ["Rust", "Tauri", "Architecture", "Vue"]
+---
+
+## One codebase to rule them all: Building a cross platform rust application
+
+As an avid novel reader, i've always wanted to write a novel myself to express my incoherent ideas, i've used a few freemium apps, but none really fulfilled all my requirements and i wasn't commited enough to pay the big bucks. Recently i've got some free time on my hand and decided to embark on _Side Project 19999_. I initially started building this solely as a desktop app, but along the way, [Tauri v2](https://tauri.app/) got released which supports mobile development, and i decided to become a bit ambitious about it, If i can build for desktop and mobile, why not the web also, and being the minimalist i am, why not one codebase for everything?
+
+The code repo can be found here: [Github Repository](https://github.com/femiblack/repo)
+
+## How we went about it
+
+My first goal was to visually map out how the different parts of the application relate with each other, for that we first outline our application components.
+
+1. **Frontend**: Shared responsive presentation layer across website, desktop app and mobile app
+2. **API**: Hosted api server that the website and apps communicate with.
+3. **Tauri**: The tauri backend server which would power the desktop and mobile app.
+
+### API & Tauri
+
+To keep things simple, and also to improve on my Rust understanding, i decided to build the api with rust also, [Axum](https://docs.rs/axum) being my framework of choice.
+
+Considering that the api and the tauri backend would share some common interfaces i decided to house both projects in a cargo workspace.
+
+My resulting project directory looking similar to this:
+
+```
+.
+├── app
+├── crates/
+│   ├── api
+│   ├── common
+│   └── tauri
+├── Cargo.lock
+└── Cargo.toml
+```
+
+### Frontend
+
+My go-to frontend framework has historically been [Vue](https://vuejs.org/), so i went with that for this project. Vite is the de facto build tool for Vue 3 and that is what is going to enable us to use the same frontend for both our tauri server and our web server.
+
+The trick here is to have two separate vite configuration files, one for tauri and one for the web
+
+```
+.
+├── app/
+│   ├── src/
+│   ├── package.json
+│   ├── vite.config.web.ts
+│   ├── vite.config.tauri.ts
+│   └── tauri
+└── crates/
+```
+
+The web vite config is simplistic and is similar to the default vite config that `create-vite` or `create-vue` would scaffold.
+
+`vite.config.web.ts`
+
+```ts
+import { fileURLToPath, URL } from "node:url";
+import { defineConfig } from "vite";
+import vue from "@vitejs/plugin-vue";
+
+// https://vitejs.dev/config/
+export default defineConfig({
+  plugins: [vue()],
+  resolve: {
+    alias: {
+      "@": fileURLToPath(new URL("./src", import.meta.url)),
+    },
+  },
+  define: {
+    __isTauri__: false, // Define a global variable to indicate Tauri environment
+  },
+});
+```
+
+The Tauri config contains a few additional development properties that align with Tauri's expectations (like fixing the dev server port and disabling clearScreen):
+
+`vite.config.tauri.ts`
+
+```ts
+import { fileURLToPath, URL } from "node:url";
+import { defineConfig } from "vite";
+import vue from "@vitejs/plugin-vue";
+
+// https://vitejs.dev/config/
+export default defineConfig({
+  plugins: [vue()],
+  resolve: {
+    alias: {
+      "@": fileURLToPath(new URL("./src", import.meta.url)),
+    },
+  },
+  define: {
+    __isTauri__: true, // Set to true for the Tauri environment
+  },
+  clearScreen: false,
+  server: {
+    port: 1420,
+    strictPort: true,
+  },
+});
+```
+
+And to manage these two config files, we update out `package.json` `scripts ` config to include dev and build commands which point to the relevant vite config file.
+
+```json
+  "scripts": {
+    "dev:web": "vite --config vite.config.web.ts",
+    "dev:tauri": "vite --config vite.config.tauri.ts",
+    "build:web": "vite --config vite.config.web.ts",
+    "build:tauri": "vite --config vite.config.tauri.ts"
+  }
+```
+
+By default, the tauri cli looks for the app backend in a `src-tauri/` directory, but it now lives in our cargo workspace, so we need to configure tauri towards the right path by adding a `TAURI_APP_PATH` env. For simplicity, we'll add this to our package.json `scripts.tauri`.
+
+```json
+  "scripts": {
+    "tauri": "set TAURI_APP_PATH=../crates/tauri && tauri"
+  }
+```
+
+And on our `crates/tauri/tauri.conf.json`, we'll need to point tauri to the right build and dev commands.
+
+```json
+  "build": {
+    "beforeBuildCommand": "npm run build:tauri",
+    "beforeDevCommand": "npm run dev:tauri",
+    "frontendDist": "../app/tauri-dist",
+    "devUrl": "http://localhost:1420"
+  },
+```
+
+```mermaid
+flowchart LR
+  FE("Vue frontend"):::shared
+  FE -.->|vite.config.web.ts| BR("Browser")
+  BR <-->|fetch| API("Axum API")
+  subgraph tauri ["Tauri desktop and mobile"]
+    WV("Webview") -->|invoke| TB("Tauri backend")
+  end
+  FE -.->|vite.config.tauri.ts| WV
+  API ---|uses| CC("Common crate"):::shared
+  TB ---|uses| CC
+  classDef shared stroke-width:1px
+```
+
+### Bridging the Gap: Web Fetch vs. Tauri Invoke
+
+Having two Vite configs solves the build step, but what about runtime communication?
+
+In a standard web environment, client components talk to an Axum API over HTTP (`fetch` or `axios`). In Tauri (both desktop and mobile), however, many operations—such as direct filesystem access, local database interaction, or native dialogs—execute through native Tauri commands via `invoke`.
+
+#### Compile-Time `__isTauri__` vs. Runtime `isTauri()`
+
+Tauri v2 introduces an official runtime helper, `isTauri()`, exported from `@tauri-apps/api/core`. It works by verifying whether `window.__TAURI_INTERNALS__` exists in the current environment.
+
+A natural question arises: _Can we just make a helper function that combines both?_
+
+```ts
+// ⚠️ Be careful: this breaks dead-code elimination on the web
+import { isTauri as coreIsTauri } from "@tauri-apps/api/core";
+
+export function isTauri(): boolean {
+  return __isTauri__ && coreIsTauri();
+}
+```
+
+The issue with this pattern is twofold:
+
+1. **Unwanted dependencies:** Statically importing `@tauri-apps/api/core` forces Vite to bundle the Tauri core API library into your web deployment, even if it's never invoked.
+2. **Loss of tree-shaking:** Bundlers (Rollup/esbuild) fold constants like `if (false)` trivially. But when guarded by an opaque function call like `if (isTauri())`, the bundler cannot assume the function is pure across module boundaries. As a result, the code branch remains in the bundle.
+
+If you want a safe helper, keep `__isTauri__` as the immediate guard:
+
+```ts
+// src/utils/platform.ts
+export const isTauri = (): boolean => {
+  if (!__isTauri__) return false;
+  return typeof window !== "undefined" && "__TAURI_INTERNALS__" in window;
+};
+```
+
+For heavy platform-specific modules, checking `if (__isTauri__)` directly at the callsite remains the most reliable way to guarantee zero-cost dead-code elimination.
+
+#### Abstracting Data & Storage Calls
+
+To keep frontend UI components clean, we can abstract environment-specific logic behind an API service layer:
+
+```ts
+// src/services/storage.ts
+export async function saveDocument(content: string, filename: string) {
+  if (__isTauri__) {
+    // Dynamically imported only when building for Tauri
+    const { invoke } = await import("@tauri-apps/api/core");
+    return await invoke("save_file", { content, filename });
+  } else {
+    const res = await fetch("/api/documents", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ content, filename }),
+    });
+    return await res.json();
+  }
+}
+```
+
+Components simply call `saveDocument(...)` without worrying whether they're running in a browser, a desktop window, or a mobile webview.
+
+### Preventing Unused Components & Templates from Bundling
+
+A common trap in cross-platform Vue apps is using `v-if` with static component imports:
+
+```vue
+<!-- ❌ THE TRAP: Both components are statically imported into the web chunk! -->
+<script setup lang="ts">
+import DesktopTitlebar from "./DesktopTitlebar.vue"; // imports @tauri-apps/plugin-window
+import WebHeader from "./WebHeader.vue";
+</script>
+
+<template>
+  <DesktopTitlebar v-if="__isTauri__" />
+  <WebHeader v-else />
+</template>
+```
+
+Even though `v-if` prevents `DesktopTitlebar` from rendering in the browser DOM, because of the top-level `import`, the component and any native plugins it references still get packaged into your production web bundle.
+
+There are two clean ways to prevent this:
+
+#### Approach 1: Dynamic Async Components (`defineAsyncComponent`)
+
+Wrap the import in a conditional dynamic import. Because `__isTauri__` evaluates to `false` at compile-time for the web build, Rollup completely discards the desktop import statement:
+
+```vue
+<!-- src/components/HeaderSwitch.vue -->
+<script setup lang="ts">
+import { defineAsyncComponent } from "vue";
+
+const Header = __isTauri__
+  ? defineAsyncComponent(() => import("./DesktopTitlebar.vue"))
+  : defineAsyncComponent(() => import("./WebHeader.vue"));
+</script>
+
+<template>
+  <component :is="Header" />
+</template>
+```
+
+#### Approach 2: Build-Time Aliasing in Vite
+
+If you want zero runtime dynamic-import overhead, let Vite resolve the platform-specific component at build time using module aliases:
+
+```ts
+// vite.config.web.ts
+resolve: {
+  alias: {
+    '@platform-components': fileURLToPath(new URL('./src/components/web', import.meta.url)),
+  },
+}
+
+// vite.config.tauri.ts
+resolve: {
+  alias: {
+    '@platform-components': fileURLToPath(new URL('./src/components/tauri', import.meta.url)),
+  },
+}
+```
+
+Then in your template, you simply import from the alias:
+
+```vue
+<script setup lang="ts">
+// Resolves to DesktopTitlebar in the Tauri build, and WebHeader in the Web build
+import Header from "@platform-components/Header.vue";
+</script>
+
+<template>
+  <Header />
+</template>
+```
+
+---
+
+## Field Notes & Real-World Observations
+
+Architecture diagrams look clean on paper, but practical implementation across active projects surfaced meaningful realities:
+
+### 1. Feature Depth Before Platform Breadth (`md2epub`)
+
+The original ambition for `md2epub` was to ship desktop, web, and mobile simultaneously. But building an EPUB generator requires handling complex document structures: OPF package files, navigation tables of contents, image asset packaging, and edge-case markdown parsing.
+
+I realized that chasing all targets at once diluted focus on getting the core product right. I chose to prioritize the desktop application first. The cross-platform monorepo architecture remains intact, meaning once desktop feature maturity is achieved, opening the web client is a matter of turning on existing endpoints rather than a painful architectural rewrite.
+
+### 2. Testing the Mobile Frontier with Tauri v2 (`tresor`)
+
+While `md2epub` remained focused on desktop depth, `tresor`—a local password manager—already had its core functionality established. That made it the ideal sandbox to test the feasibility of Tauri v2's mobile target alongside a browser extension.
+
+A few candid observations from that process:
+
+- **Early-stage mobile documentation:** Tauri v2 is young, and mobile guides (especially around permissions, capabilities, and native mobile plugins) can be sparse compared to established frameworks like React Native or Flutter.
+- **Webview memory constraints:** Mobile OS webviews operate under much tighter memory budgets than desktop WebKit or WebView2. In `tresor`, I observed higher memory footprints and occasional crashes during heavy operations. Code that runs smoothly inside a desktop webview can run up against strict memory limits on mobile if not carefully profiled.
+
+---
+
+## What's Next?
+
+This architecture is not meant to be a dogmatic "one-size-fits-all" formula. It is an evolving, practical blueprint for sharing code between Rust and Vue while keeping deployment options flexible.
+
+Documenting this approach gives me a working foundation to build on, and in upcoming posts, I plan to explore specific threads in greater depth:
+
+- Profiling and optimizing Tauri v2 memory usage on mobile devices.
+- Sharing reactive Vue state between desktop apps and browser extensions.
+- Organizing Cargo workspaces to share domain logic cleanly between Axum services and Tauri commands.

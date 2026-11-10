@@ -258,6 +258,7 @@ html:not([data-theme="light"]) .astro-code span {
 /* Code block container styling */
 .prose pre,
 pre.astro-code {
+  position: relative !important;
   border: 1px solid var(--color-border) !important;
   border-radius: 0.5rem !important;
   padding: 1rem 1.25rem !important;
@@ -267,6 +268,50 @@ pre.astro-code {
   font-size: 0.875rem !important;
   line-height: 1.7 !important;
   font-family: var(--font-mono) !important;
+}
+
+/* Copy button inside code block */
+.code-copy-btn {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.55rem;
+  font-size: 0.725rem;
+  font-family: var(--font-mono);
+  color: var(--color-muted);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 0.375rem;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s ease, color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+  z-index: 10;
+  user-select: none;
+}
+
+.prose pre:hover .code-copy-btn,
+pre.astro-code:hover .code-copy-btn,
+.code-copy-btn:focus-visible {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .code-copy-btn {
+    opacity: 0.8;
+  }
+}
+
+.code-copy-btn:hover {
+  color: var(--color-heading);
+  border-color: var(--color-accent);
+}
+
+.code-copy-btn.copied {
+  color: #10b981 !important;
+  border-color: rgba(16, 185, 129, 0.4) !important;
 }
 
 /* Light mode code block background */

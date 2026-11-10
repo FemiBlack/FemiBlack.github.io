@@ -1,0 +1,76 @@
+---
+import Layout from "../../layouts/Layout.astro";
+import { getCollection } from "astro:content";
+
+const posts = await getCollection("blog");
+
+// Calculate counts per tag
+const tagCounts = posts.reduce<Record<string, number>>((acc, post) => {
+  (post.data.tags || []).forEach((tag) => {
+    acc[tag] = (acc[tag] || 0) + 1;
+  });
+  return acc;
+}, {});
+
+const sortedTags = Object.keys(tagCounts).sort((a, b) => {
+  // Sort by count descending, then alphabetical
+  const diff = tagCounts[b] - tagCounts[a];
+  return diff !== 0 ? diff : a.localeCompare(b);
+});
+---
+
+<Layout
+  title="Tags | femiblack"
+  description="Explore articles and notes categorized by topic and technical tags."
+>
+  <div class="max-w-4xl mx-auto px-6 py-16">
+    <!-- Header -->
+    <div class="mb-10">
+      <div class="flex items-center gap-2 text-xs font-mono text-[var(--color-muted)] mb-4">
+        <a href="/blog" class="hover:text-[var(--color-accent)] transition-colors">
+          Writing
+        </a>
+        <span>/</span>
+        <span class="text-[var(--color-heading)] font-semibold">Tags</span>
+      </div>
+
+      <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-[var(--color-heading)] mb-3">
+        Topics & Tags
+      </h1>
+      <p class="text-base text-[var(--color-muted)] leading-relaxed">
+        Browse articles and technical notes by topic.
+      </p>
+    </div>
+
+    <!-- Tags Grid / Badges -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+      {
+        sortedTags.map((tag) => (
+          <a
+            href={`/tags/${encodeURIComponent(tag)}`}
+            class="group p-4 rounded-lg border border-[var(--color-border)]/70 bg-[var(--color-surface)] hover:border-[var(--color-accent)]/50 transition-all flex items-center justify-between"
+          >
+            <span class="font-mono text-sm font-medium text-[var(--color-heading)] group-hover:text-[var(--color-accent)] transition-colors">
+              #{tag}
+            </span>
+            <span class="text-xs font-mono text-[var(--color-muted)] px-2 py-0.5 rounded bg-[var(--color-bg)] border border-[var(--color-border)]/60">
+              {tagCounts[tag]} {tagCounts[tag] === 1 ? "post" : "posts"}
+            </span>
+          </a>
+        ))
+      }
+    </div>
+
+    <!-- Back to Writing -->
+    <div class="mt-12 pt-8 border-t border-[var(--color-border)]/60">
+      <a
+        href="/blog"
+        class="inline-flex items-center gap-1.5 text-xs font-mono text-[var(--color-accent)] hover:text-[var(--color-accent-hover)] transition-colors"
+      >
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+        Back to all articles
+      </a>
+    </div>
+  </div>
+</Layout>
+

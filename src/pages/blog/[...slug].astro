@@ -14,15 +14,25 @@ import { render } from "astro:content";
 import { parseAttribution } from "../../utils/attribution";
 
 export async function getStaticPaths() {
-  const posts = await getCollection("blog");
-  return posts.map((post) => ({
+  const posts = (await getCollection("blog")).sort(
+    (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
+  );
+  return posts.map((post, index) => ({
     params: { slug: post.id },
-    props: post,
+    props: {
+      post,
+      prevPost: index < posts.length - 1 ? posts[index + 1] : null,
+      nextPost: index > 0 ? posts[index - 1] : null,
+    },
   }));
 }
-type Props = CollectionEntry<"blog">;
+type Props = {
+  post: CollectionEntry<"blog">;
+  prevPost: CollectionEntry<"blog"> | null;
+  nextPost: CollectionEntry<"blog"> | null;
+};
 
-const post = Astro.props;
+const { post, prevPost, nextPost } = Astro.props;
 const { Content, headings } = await render(post);
 
 const showComments = post.data.comments ?? GISCUS.enabledByDefault;
@@ -40,6 +50,11 @@ const hasToc = tocHeadings.length >= 2;
   title={`${post.data.title} | femiblack`}
   description={post.data.description}
   image={hasValidImage ? post.data.heroImage?.src : undefined}
+  article={{
+    publishedTime: post.data.pubDate,
+    modifiedTime: post.data.updatedDate,
+    tags: post.data.tags,
+  }}
 >
   <div
     class:list={[
@@ -232,7 +247,7 @@ const hasToc = tocHeadings.length >= 2;
               in{" "}
               {post.data.tags.map((tag) => (
                 <a
-                  href={`/blog?tag=${encodeURIComponent(tag)}`}
+                  href={`/tags/${encodeURIComponent(tag)}`}
                   class="hover:text-[var(--color-accent)] hover:underline ml-1"
                 >
                   #{tag}
@@ -249,6 +264,51 @@ const hasToc = tocHeadings.length >= 2;
         ← Back to all articles
       </a>
     </footer>
+
+    <!-- Prev / Next Article Navigation -->
+    {
+      (prevPost || nextPost) && (
+        <nav
+          aria-label="Article pagination"
+          class="mt-8 pt-8 border-t border-[var(--color-border)]/60 grid grid-cols-1 sm:grid-cols-2 gap-4"
+        >
+          {prevPost ? (
+            <a
+              href={`/blog/${prevPost.id}`}
+              class="group p-4 rounded-lg border border-[var(--color-border)]/70 bg-[var(--color-surface)] hover:border-[var(--color-accent)]/50 transition-all flex flex-col justify-between"
+            >
+              <span class="text-xs font-mono text-[var(--color-muted)] group-hover:text-[var(--color-accent)] transition-colors inline-flex items-center gap-1.5 mb-2">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+                Previous article
+              </span>
+              <span class="text-sm font-medium text-[var(--color-heading)] group-hover:text-[var(--color-accent)] transition-colors line-clamp-2">
+                {prevPost.data.title}
+              </span>
+            </a>
+          ) : (
+            <div class="hidden sm:block" />
+          )}
+
+          {nextPost && (
+            <a
+              href={`/blog/${nextPost.id}`}
+              class:list={[
+                "group p-4 rounded-lg border border-[var(--color-border)]/70 bg-[var(--color-surface)] hover:border-[var(--color-accent)]/50 transition-all flex flex-col justify-between text-right",
+                !prevPost && "sm:col-start-2",
+              ]}
+            >
+              <span class="text-xs font-mono text-[var(--color-muted)] group-hover:text-[var(--color-accent)] transition-colors inline-flex items-center justify-end gap-1.5 mb-2">
+                Next article
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+              </span>
+              <span class="text-sm font-medium text-[var(--color-heading)] group-hover:text-[var(--color-accent)] transition-colors line-clamp-2">
+                {nextPost.data.title}
+              </span>
+            </a>
+          )}
+        </nav>
+      )
+    }
 
     <!-- Comments Section -->
     {showComments && <Giscus />}
@@ -373,7 +433,46 @@ const hasToc = tocHeadings.length >= 2;
         setupToc();
       }
 
-      // 3. Diagram dark/light synchronization
+      // 3. Code Block Copy Buttons
+      function setupCodeCopy() {
+        var pres = document.querySelectorAll(".prose pre");
+        pres.forEach(function (pre) {
+          if (pre.querySelector(".code-copy-btn")) return;
+          if (pre.classList.contains("mermaid")) return;
+
+          var button = document.createElement("button");
+          button.type = "button";
+          button.className = "code-copy-btn";
+          button.setAttribute("aria-label", "Copy code snippet");
+          button.innerHTML = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>Copy</span>';
+
+          button.addEventListener("click", function () {
+            var code = pre.querySelector("code");
+            var text = (code ? code.innerText : pre.innerText).trimEnd();
+
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(text).then(function () {
+                button.classList.add("copied");
+                button.innerHTML = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="text-emerald-500"><polyline points="20 6 9 17 4 12"></polyline></svg><span>Copied!</span>';
+                setTimeout(function () {
+                  button.classList.remove("copied");
+                  button.innerHTML = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg><span>Copy</span>';
+                }, 2000);
+              }).catch(function () {});
+            }
+          });
+
+          pre.appendChild(button);
+        });
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", setupCodeCopy);
+      } else {
+        setupCodeCopy();
+      }
+
+      // 4. Diagram dark/light synchronization
       function syncDiagrams() {
         var theme = document.documentElement.getAttribute("data-theme");
         document.querySelectorAll("picture > source").forEach(function (s) {

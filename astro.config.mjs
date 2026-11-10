@@ -2,7 +2,7 @@
 import { defineConfig } from "astro/config";
 import tailwindcss from "@tailwindcss/vite";
 import mdx from "@astrojs/mdx";
-import sitemap from "@astrojs/sitemap";
+import sitemap, { ChangeFreqEnum } from "@astrojs/sitemap";
 import { unified, rehypeHeadingIds } from "@astrojs/markdown-remark";
 import rehypeMermaid from "rehype-mermaid";
 import rehypeAutolinkHeadings from "rehype-autolink-headings";
@@ -104,5 +104,19 @@ export default defineConfig({
     plugins: [tailwindcss()],
   },
 
-  integrations: [mdx(), sitemap()],
+  integrations: [
+    mdx(),
+    sitemap({
+      serialize(item) {
+        if (item.url.includes("/blog/")) {
+          item.changefreq = ChangeFreqEnum.WEEKLY;
+          item.priority = 0.8;
+        } else {
+          item.changefreq = ChangeFreqEnum.DAILY;
+          item.priority = 0.9;
+        }
+        return item;
+      },
+    }),
+  ],
 });

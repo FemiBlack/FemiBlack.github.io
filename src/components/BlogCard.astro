@@ -37,7 +37,7 @@ const hasValidImage =
             <div class="inline-flex flex-wrap items-center gap-2">
               {tags.map((t) => (
                 <a
-                  href={`/blog?tag=${encodeURIComponent(t)}`}
+                  href={`/tags/${encodeURIComponent(t)}`}
                   class="hover:text-[var(--color-accent)] hover:underline transition-colors"
                 >
                   #{t}

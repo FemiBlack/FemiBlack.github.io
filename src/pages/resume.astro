@@ -3,10 +3,15 @@ import Layout from "../layouts/Layout.astro";
 import { AUTHOR_NAME, AUTHOR_EMAIL, GITHUB_URL, LINKEDIN_URL } from "../consts";
 ---
 
-<Layout title="Resume | Femi Black" description="Resume and experience for Femi Black (Software Developer).">
+<Layout
+  title="Resume | Femi Black"
+  description="Resume and experience for Femi Black (Software Developer)."
+>
   <div class="max-w-3xl mx-auto px-6 py-12 sm:py-16">
     <!-- Top Action Bar (hidden on print) -->
-    <div class="print:hidden flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-12 pb-6 border-b border-[var(--color-border)]/60">
+    <div
+      class="print:hidden flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-12 pb-6 border-b border-[var(--color-border)]/60"
+    >
       <a
         href="/"
         class="inline-flex items-center gap-1.5 text-xs text-[var(--color-muted)] hover:text-[var(--color-heading)] transition-colors"
@@ -20,9 +25,17 @@ import { AUTHOR_NAME, AUTHOR_EMAIL, GITHUB_URL, LINKEDIN_URL } from "../consts";
           onclick="window.print()"
           class="cursor-pointer text-[var(--color-muted)] hover:text-[var(--color-heading)] transition-colors inline-flex items-center gap-1.5"
         >
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <svg
+            class="w-3.5 h-3.5"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
             <polyline points="6 9 6 2 18 2 18 9"></polyline>
-            <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+            <path
+              d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"
+            ></path>
             <rect x="6" y="14" width="12" height="8"></rect>
           </svg>
           Print / Save PDF
@@ -43,27 +56,47 @@ import { AUTHOR_NAME, AUTHOR_EMAIL, GITHUB_URL, LINKEDIN_URL } from "../consts";
 
     <!-- Resume Document (No outer card borders or boxed wrappers, pure document flow) -->
     <article class="text-[var(--color-body)] print:text-black leading-relaxed">
-      
       <!-- Resume Header -->
-      <header class="mb-10 pb-8 border-b border-[var(--color-border)]/60 print:border-neutral-300">
-        <h1 class="text-3xl sm:text-4xl font-bold tracking-tight text-[var(--color-heading)] print:text-black mb-2">
+      <header
+        class="mb-10 pb-8 border-b border-[var(--color-border)]/60 print:border-neutral-300"
+      >
+        <h1
+          class="text-3xl sm:text-4xl font-bold tracking-tight text-[var(--color-heading)] print:text-black mb-2"
+        >
           {AUTHOR_NAME}
         </h1>
-        <p class="text-base text-[var(--color-accent)] print:text-neutral-800 font-medium mb-4">
+        <p
+          class="text-base text-[var(--color-accent)] print:text-neutral-800 font-medium mb-4"
+        >
           Software Developer
         </p>
 
         <!-- Contact Links (clean inline format inspired by Tania Rascia) -->
-        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--color-faint)] print:text-neutral-600 font-mono">
-          <a href={`mailto:${AUTHOR_EMAIL}`} class="hover:text-[var(--color-heading)] print:text-black hover:underline">
+        <div
+          class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--color-faint)] print:text-neutral-600 font-mono"
+        >
+          <a
+            href={`mailto:${AUTHOR_EMAIL}`}
+            class="hover:text-[var(--color-heading)] print:text-black hover:underline"
+          >
             {AUTHOR_EMAIL}
           </a>
           <span>·</span>
-          <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" class="hover:text-[var(--color-heading)] print:text-black hover:underline">
+          <a
+            href={GITHUB_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="hover:text-[var(--color-heading)] print:text-black hover:underline"
+          >
             github.com/FemiBlack
           </a>
           <span>·</span>
-          <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer" class="hover:text-[var(--color-heading)] print:text-black hover:underline">
+          <a
+            href={LINKEDIN_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="hover:text-[var(--color-heading)] print:text-black hover:underline"
+          >
             linkedin.com/in/tope-adefemi
           </a>
           <span>·</span>
@@ -73,89 +106,170 @@ import { AUTHOR_NAME, AUTHOR_EMAIL, GITHUB_URL, LINKEDIN_URL } from "../consts";
 
       <!-- Section: About / Overview -->
       <section class="mb-10">
-        <p class="text-sm sm:text-base text-[var(--color-muted)] print:text-neutral-800 leading-relaxed [text-wrap:pretty]">
-          Software developer with a focus on building fast desktop tools, local-first applications, and web services—mostly with Rust, Vue, and Python. I value simple systems that work reliably offline, start fast, and stay out of the user's way.
+        <p
+          class="text-sm sm:text-base text-[var(--color-body)] print:text-neutral-800 leading-relaxed [text-wrap:pretty]"
+        >
+          Software developer with a focus on building fast desktop tools,
+          local-first applications, and web services—mostly with Rust, Vue, and
+          Python. I value simple systems that work reliably offline, start fast,
+          and stay out of the user's way.
         </p>
       </section>
 
       <!-- Section: Skills -->
       <section class="mb-12">
-        <h2 class="text-lg font-semibold tracking-tight text-[var(--color-heading)] print:text-black mb-4">
+        <h2
+          class="text-lg font-semibold tracking-tight text-[var(--color-heading)] print:text-black mb-4"
+        >
           Skills
         </h2>
-        <ul class="space-y-2 text-xs sm:text-sm text-[var(--color-body)] print:text-neutral-800">
+        <ul
+          class="space-y-2 text-xs sm:text-sm text-[var(--color-body)] print:text-neutral-800"
+        >
           <li>
-            <strong class="font-medium text-[var(--color-heading)] print:text-black">Languages:</strong>
-            <span class="text-[var(--color-muted)] print:text-neutral-700 ml-1.5">Rust, TypeScript, JavaScript, Python, PHP, SQL, HTML, CSS</span>
+            <strong
+              class="font-medium text-[var(--color-heading)] print:text-black"
+              >Languages:</strong
+            >
+            <span
+              class="text-[var(--color-muted)] print:text-neutral-700 ml-1.5"
+              >Rust, TypeScript, JavaScript, Python, PHP, SQL, HTML, CSS</span
+            >
           </li>
           <li>
-            <strong class="font-medium text-[var(--color-heading)] print:text-black">Front End:</strong>
-            <span class="text-[var(--color-muted)] print:text-neutral-700 ml-1.5">Vue.js (Vue 3, Pinia), Tauri v2, Astro, Tailwind CSS</span>
+            <strong
+              class="font-medium text-[var(--color-heading)] print:text-black"
+              >Front End:</strong
+            >
+            <span
+              class="text-[var(--color-muted)] print:text-neutral-700 ml-1.5"
+              >Vue.js (Vue 3, Pinia), Tauri v2, Astro, Tailwind CSS</span
+            >
           </li>
           <li>
-            <strong class="font-medium text-[var(--color-heading)] print:text-black">Back End:</strong>
-            <span class="text-[var(--color-muted)] print:text-neutral-700 ml-1.5">Python (Flask), Node.js, RESTful APIs, relational data modeling</span>
+            <strong
+              class="font-medium text-[var(--color-heading)] print:text-black"
+              >Back End:</strong
+            >
+            <span
+              class="text-[var(--color-muted)] print:text-neutral-700 ml-1.5"
+              >Python (Flask), Node.js, RESTful APIs, relational data modeling</span
+            >
           </li>
           <li>
-            <strong class="font-medium text-[var(--color-heading)] print:text-black">Databases & Tools:</strong>
-            <span class="text-[var(--color-muted)] print:text-neutral-700 ml-1.5">SQLite, MySQL, Git, Docker, Linux / Unix</span>
+            <strong
+              class="font-medium text-[var(--color-heading)] print:text-black"
+              >Databases & Tools:</strong
+            >
+            <span
+              class="text-[var(--color-muted)] print:text-neutral-700 ml-1.5"
+              >SQLite, MySQL, Git, Docker, Linux / Unix</span
+            >
           </li>
         </ul>
       </section>
 
       <!-- Section: Experience -->
       <section class="mb-12">
-        <h2 class="text-lg font-semibold tracking-tight text-[var(--color-heading)] print:text-black mb-6">
+        <h2
+          class="text-lg font-semibold tracking-tight text-[var(--color-heading)] print:text-black mb-6"
+        >
           Experience
         </h2>
 
         <div class="space-y-8">
           <div>
-            <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 mb-1">
-              <h3 class="text-base font-semibold text-[var(--color-heading)] print:text-black">
+            <div
+              class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 mb-1"
+            >
+              <h3
+                class="text-base font-semibold text-[var(--color-heading)] print:text-black"
+              >
                 Full-Stack & Systems Developer
               </h3>
-              <span class="text-xs font-mono text-[var(--color-faint)] print:text-neutral-600">
+              <span
+                class="text-xs font-mono text-[var(--color-faint)] print:text-neutral-600"
+              >
                 2022 – Present
               </span>
             </div>
-            <p class="text-xs text-[var(--color-accent)] print:text-neutral-700 font-medium mb-3">
+            <p
+              class="text-xs text-[var(--color-accent)] print:text-neutral-700 font-medium mb-3"
+            >
               Independent / Projects
             </p>
-            <ul class="list-disc list-outside ml-4 space-y-2 text-xs sm:text-sm text-[var(--color-muted)] print:text-neutral-800 leading-relaxed">
+            <ul
+              class="list-disc list-outside ml-4 space-y-2 text-xs sm:text-sm text-[var(--color-muted)] print:text-neutral-800 leading-relaxed"
+            >
               <li>
-                <strong class="text-[var(--color-body)] print:text-black font-normal">Cross-platform reader app:</strong> Built a lightweight novel reader in Rust and Tauri v2 with a Vue 3 front end, utilizing embedded SQLite for local offline storage and immediate cold starts.
+                <strong
+                  class="text-[var(--color-body)] print:text-black font-normal"
+                  >Cross-platform reader app:</strong
+                > Built a lightweight novel reader in Rust and Tauri v2 with a Vue
+                3 front end, utilizing embedded SQLite for local offline storage and
+                immediate cold starts.
               </li>
               <li>
-                <strong class="text-[var(--color-body)] print:text-black font-normal">Static publishing:</strong> Designed and built personal digital gardens and writing tools using Astro and MDX, focusing on zero-JS resilience and fast, readable typography.
+                <strong
+                  class="text-[var(--color-body)] print:text-black font-normal"
+                  >Static publishing:</strong
+                > Designed and built personal digital gardens and writing tools using
+                Astro and MDX, focusing on zero-JS resilience and fast, readable typography.
               </li>
               <li>
-                <strong class="text-[var(--color-body)] print:text-black font-normal">Automation & tools:</strong> Created custom data scrapers, batch parsers, and command-line utilities using Python and Rust.
+                <strong
+                  class="text-[var(--color-body)] print:text-black font-normal"
+                  >Automation & tools:</strong
+                > Created custom data scrapers, batch parsers, and command-line utilities
+                using Python and Rust.
               </li>
             </ul>
           </div>
 
           <div>
-            <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 mb-1">
-              <h3 class="text-base font-semibold text-[var(--color-heading)] print:text-black">
+            <div
+              class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 mb-1"
+            >
+              <h3
+                class="text-base font-semibold text-[var(--color-heading)] print:text-black"
+              >
                 Web Application Developer
               </h3>
-              <span class="text-xs font-mono text-[var(--color-faint)] print:text-neutral-600">
+              <span
+                class="text-xs font-mono text-[var(--color-faint)] print:text-neutral-600"
+              >
                 2020 – 2022
               </span>
             </div>
-            <p class="text-xs text-[var(--color-accent)] print:text-neutral-700 font-medium mb-3">
+            <p
+              class="text-xs text-[var(--color-accent)] print:text-neutral-700 font-medium mb-3"
+            >
               College & Early Projects
             </p>
-            <ul class="list-disc list-outside ml-4 space-y-2 text-xs sm:text-sm text-[var(--color-muted)] print:text-neutral-800 leading-relaxed">
+            <ul
+              class="list-disc list-outside ml-4 space-y-2 text-xs sm:text-sm text-[var(--color-muted)] print:text-neutral-800 leading-relaxed"
+            >
               <li>
-                <strong class="text-[var(--color-body)] print:text-black font-normal">Service Life Database:</strong> Built a single-page web application combining Vue and a Python/Flask REST API with MySQL to track building material lifespans and calculate maintenance cycles.
+                <strong
+                  class="text-[var(--color-body)] print:text-black font-normal"
+                  >Service Life Database:</strong
+                > Built a single-page web application combining Vue and a Python/Flask
+                REST API with MySQL to track building material lifespans and calculate
+                maintenance cycles.
               </li>
               <li>
-                <strong class="text-[var(--color-body)] print:text-black font-normal">College Week Voting:</strong> Created a web-based voting application used for student elections during college week, handling authentication and real-time tabulation.
+                <strong
+                  class="text-[var(--color-body)] print:text-black font-normal"
+                  >College Week Voting:</strong
+                > Created a web-based voting application used for student elections
+                during college week, handling authentication and real-time tabulation.
               </li>
               <li>
-                <strong class="text-[var(--color-body)] print:text-black font-normal">Client projects:</strong> Developed full-stack web solutions, API integrations, and database schemas with relational models.
+                <strong
+                  class="text-[var(--color-body)] print:text-black font-normal"
+                  >Client projects:</strong
+                > Developed full-stack web solutions, API integrations, and database
+                schemas with relational models.
               </li>
             </ul>
           </div>
@@ -164,72 +278,114 @@ import { AUTHOR_NAME, AUTHOR_EMAIL, GITHUB_URL, LINKEDIN_URL } from "../consts";
 
       <!-- Section: Featured Projects -->
       <section class="mb-12">
-        <h2 class="text-lg font-semibold tracking-tight text-[var(--color-heading)] print:text-black mb-6">
+        <h2
+          class="text-lg font-semibold tracking-tight text-[var(--color-heading)] print:text-black mb-6"
+        >
           Projects
         </h2>
 
         <div class="space-y-5 text-xs sm:text-sm">
           <div>
             <div class="flex items-baseline justify-between gap-2">
-              <span class="font-medium text-[var(--color-heading)] print:text-black">
+              <span
+                class="font-medium text-[var(--color-heading)] print:text-black"
+              >
                 Cross-Platform Novel Reader
               </span>
               <div class="print:hidden flex items-center gap-3 text-xs">
-                <a href="/blog/building-a-crossplatform-rust-app" class="text-[var(--color-accent)] hover:underline">
+                <a
+                  href="/blog/building-a-crossplatform-rust-app"
+                  class="text-[var(--color-accent)] hover:underline"
+                >
                   Case Study →
                 </a>
               </div>
             </div>
-            <p class="text-[var(--color-muted)] print:text-neutral-700 mt-1 leading-relaxed">
-              A distraction-free reader application built from a single codebase targeting desktop and mobile. Built with Rust, Tauri v2, Vue 3, and SQLite.
+            <p
+              class="text-[var(--color-muted)] print:text-neutral-700 mt-1 leading-relaxed"
+            >
+              A distraction-free reader application built from a single codebase
+              targeting desktop and mobile. Built with Rust, Tauri v2, Vue 3,
+              and SQLite.
             </p>
           </div>
 
           <div>
             <div class="flex items-baseline justify-between gap-2">
-              <span class="font-medium text-[var(--color-heading)] print:text-black">
+              <span
+                class="font-medium text-[var(--color-heading)] print:text-black"
+              >
                 Service Life Database
               </span>
               <div class="print:hidden flex items-center gap-3 text-xs">
-                <a href="https://github.com/FemiBlack/flask-vue-building-spa" target="_blank" rel="noopener noreferrer" class="text-[var(--color-muted)] hover:text-[var(--color-heading)] hover:underline">
+                <a
+                  href="https://github.com/FemiBlack/flask-vue-building-spa"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-[var(--color-muted)] hover:text-[var(--color-heading)] hover:underline"
+                >
                   Source ↗
                 </a>
               </div>
             </div>
-            <p class="text-[var(--color-muted)] print:text-neutral-700 mt-1 leading-relaxed">
-              Single-page web application for building lifecycle tracking and maintenance calculation. Built with Python, Flask, Vue, and MySQL.
+            <p
+              class="text-[var(--color-muted)] print:text-neutral-700 mt-1 leading-relaxed"
+            >
+              Single-page web application for building lifecycle tracking and
+              maintenance calculation. Built with Python, Flask, Vue, and MySQL.
             </p>
           </div>
 
           <div>
             <div class="flex items-baseline justify-between gap-2">
-              <span class="font-medium text-[var(--color-heading)] print:text-black">
+              <span
+                class="font-medium text-[var(--color-heading)] print:text-black"
+              >
                 femiblack.blog
               </span>
               <div class="print:hidden flex items-center gap-3 text-xs">
-                <a href="https://github.com/FemiBlack" target="_blank" rel="noopener noreferrer" class="text-[var(--color-muted)] hover:text-[var(--color-heading)] hover:underline">
+                <a
+                  href="https://github.com/FemiBlack"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-[var(--color-muted)] hover:text-[var(--color-heading)] hover:underline"
+                >
                   Source ↗
                 </a>
               </div>
             </div>
-            <p class="text-[var(--color-muted)] print:text-neutral-700 mt-1 leading-relaxed">
-              Personal site and digital garden built with Astro, zero client JavaScript, and content collections.
+            <p
+              class="text-[var(--color-muted)] print:text-neutral-700 mt-1 leading-relaxed"
+            >
+              Personal site and digital garden built with Astro, zero client
+              JavaScript, and content collections.
             </p>
           </div>
 
           <div>
             <div class="flex items-baseline justify-between gap-2">
-              <span class="font-medium text-[var(--color-heading)] print:text-black">
+              <span
+                class="font-medium text-[var(--color-heading)] print:text-black"
+              >
                 College Week Voting
               </span>
               <div class="print:hidden flex items-center gap-3 text-xs">
-                <a href="https://github.com/FemiBlack/cbsvote" target="_blank" rel="noopener noreferrer" class="text-[var(--color-muted)] hover:text-[var(--color-heading)] hover:underline">
+                <a
+                  href="https://github.com/FemiBlack/cbsvote"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="text-[var(--color-muted)] hover:text-[var(--color-heading)] hover:underline"
+                >
                   Source ↗
                 </a>
               </div>
             </div>
-            <p class="text-[var(--color-muted)] print:text-neutral-700 mt-1 leading-relaxed">
-              Voting platform built for college campus elections, handling student voter verification and ballot counting. Built with JavaScript, Python, and MySQL.
+            <p
+              class="text-[var(--color-muted)] print:text-neutral-700 mt-1 leading-relaxed"
+            >
+              Voting platform built for college campus elections, handling
+              student voter verification and ballot counting. Built with
+              JavaScript, Python, and MySQL.
             </p>
           </div>
         </div>
@@ -237,24 +393,31 @@ import { AUTHOR_NAME, AUTHOR_EMAIL, GITHUB_URL, LINKEDIN_URL } from "../consts";
 
       <!-- Section: Education -->
       <section>
-        <h2 class="text-lg font-semibold tracking-tight text-[var(--color-heading)] print:text-black mb-4">
+        <h2
+          class="text-lg font-semibold tracking-tight text-[var(--color-heading)] print:text-black mb-4"
+        >
           Education
         </h2>
-        <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 text-xs sm:text-sm">
+        <div
+          class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 text-xs sm:text-sm"
+        >
           <div>
-            <span class="font-medium text-[var(--color-heading)] print:text-black block">
+            <span
+              class="font-medium text-[var(--color-heading)] print:text-black block"
+            >
               Bachelor's Degree
             </span>
             <span class="text-[var(--color-muted)] print:text-neutral-700">
               College Education & Systems Training
             </span>
           </div>
-          <span class="font-mono text-[var(--color-faint)] print:text-neutral-600 text-xs">
+          <span
+            class="font-mono text-[var(--color-faint)] print:text-neutral-600 text-xs"
+          >
             Graduated 2021
           </span>
         </div>
       </section>
-
     </article>
   </div>
 </Layout>

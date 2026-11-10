@@ -15,6 +15,7 @@ const blog = defineCollection({
       })
       .optional(),
     tags: z.array(z.string()),
+    comments: z.boolean().optional(),
   }),
 });
 

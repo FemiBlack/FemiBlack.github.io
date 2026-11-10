@@ -1,0 +1,154 @@
+---
+import { GISCUS } from "../consts";
+
+interface Props {
+  mapping?: string;
+  term?: string;
+}
+
+const { mapping = GISCUS.mapping, term } = Astro.props;
+const isConfigured = Boolean(GISCUS.repo && GISCUS.repoId && GISCUS.categoryId);
+---
+
+<section class="giscus-section mt-14 pt-10 border-t border-[var(--color-border)]/60" aria-label="Comments">
+  <div class="flex items-center gap-2.5 mb-8">
+    <svg
+      class="w-5 h-5 text-[var(--color-accent)]"
+      xmlns="http://www.w3.org/2000/svg"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+    </svg>
+    <h2 class="text-xl font-bold tracking-tight text-[var(--color-heading)]">Comments</h2>
+  </div>
+
+  {isConfigured ? (
+    <div class="giscus-container">
+      <div class="giscus" id="giscus-thread" />
+    </div>
+  ) : (
+    <div class="rounded-lg border border-dashed border-[var(--color-border)] bg-[var(--color-surface)]/50 p-6 text-sm text-[var(--color-muted)]">
+      <div class="flex items-start gap-3">
+        <span class="text-lg leading-none" aria-hidden="true">💬</span>
+        <div class="space-y-2">
+          <p class="font-medium text-[var(--color-heading)]">Giscus comments are enabled for this post</p>
+          <p class="leading-relaxed">
+            To connect live comments with your GitHub Discussions, enter your repository credentials in
+            <code class="px-1.5 py-0.5 rounded bg-[var(--color-surface)] text-[var(--color-accent)] font-mono text-xs">src/consts.ts</code>
+            (or pass them via <code class="px-1.5 py-0.5 rounded bg-[var(--color-surface)] text-[var(--color-accent)] font-mono text-xs">PUBLIC_GISCUS_*</code> environment variables).
+          </p>
+          <div class="text-xs text-[var(--color-faint)] pt-2 border-t border-[var(--color-border)]/60">
+            <p class="font-medium text-[var(--color-heading)] mb-1">Quick Setup Steps:</p>
+            <ol class="list-decimal list-inside space-y-1">
+              <li>Ensure your GitHub repository is public and has <strong>Discussions</strong> enabled under Settings &gt; General &gt; Features.</li>
+              <li>Install the <a href="https://github.com/apps/giscus" target="_blank" rel="noopener noreferrer" class="text-[var(--color-accent)] hover:underline">giscus GitHub App</a> on the repo.</li>
+              <li>Visit <a href="https://giscus.app" target="_blank" rel="noopener noreferrer" class="text-[var(--color-accent)] hover:underline">giscus.app</a> to generate your <code class="font-mono text-[var(--color-accent)]">repoId</code> and <code class="font-mono text-[var(--color-accent)]">categoryId</code>, then update <code class="font-mono text-[var(--color-accent)]">src/consts.ts</code>.</li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+  )}
+</section>
+
+{isConfigured && (
+  <script
+    is:inline
+    define:vars={{
+      repo: GISCUS.repo,
+      repoId: GISCUS.repoId,
+      category: GISCUS.category,
+      categoryId: GISCUS.categoryId,
+      mapping,
+      term,
+      strict: GISCUS.strict,
+      reactionsEnabled: GISCUS.reactionsEnabled,
+      emitMetadata: GISCUS.emitMetadata,
+      inputPosition: GISCUS.inputPosition,
+      lang: GISCUS.lang,
+      loading: GISCUS.loading,
+      lightTheme: GISCUS.theme.light,
+      darkTheme: GISCUS.theme.dark,
+    }}
+  >
+    (function () {
+      function getDesiredTheme() {
+        const themeAttr = document.documentElement.getAttribute("data-theme");
+        if (themeAttr === "light") return lightTheme;
+        if (themeAttr === "dark") return darkTheme;
+        return window.matchMedia("(prefers-color-scheme: light)").matches
+          ? lightTheme
+          : darkTheme;
+      }
+
+      function loadGiscus() {
+        const container = document.getElementById("giscus-thread");
+        if (!container) return;
+
+        const existingScript = document.getElementById("giscus-script");
+        if (existingScript) existingScript.remove();
+
+        const script = document.createElement("script");
+        script.id = "giscus-script";
+        script.src = "https://giscus.app/client.js";
+        script.setAttribute("data-repo", repo);
+        script.setAttribute("data-repo-id", repoId);
+        script.setAttribute("data-category", category);
+        script.setAttribute("data-category-id", categoryId);
+        script.setAttribute("data-mapping", mapping);
+        if (term) script.setAttribute("data-term", term);
+        script.setAttribute("data-strict", strict);
+        script.setAttribute("data-reactions-enabled", reactionsEnabled);
+        script.setAttribute("data-emit-metadata", emitMetadata);
+        script.setAttribute("data-input-position", inputPosition);
+        script.setAttribute("data-theme", getDesiredTheme());
+        script.setAttribute("data-lang", lang);
+        script.setAttribute("data-loading", loading);
+        script.crossOrigin = "anonymous";
+        script.async = true;
+
+        container.appendChild(script);
+      }
+
+      function updateTheme() {
+        const iframe = document.querySelector("iframe.giscus-frame");
+        if (!iframe || !iframe.contentWindow) return;
+        iframe.contentWindow.postMessage(
+          {
+            giscus: {
+              setConfig: {
+                theme: getDesiredTheme(),
+              },
+            },
+          },
+          "https://giscus.app"
+        );
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", loadGiscus);
+      } else {
+        loadGiscus();
+      }
+
+      const observer = new MutationObserver((mutations) => {
+        for (const mutation of mutations) {
+          if (mutation.attributeName === "data-theme") {
+            updateTheme();
+            break;
+          }
+        }
+      });
+      observer.observe(document.documentElement, { attributes: true });
+
+      document.addEventListener("astro:page-load", loadGiscus);
+    })();
+  </script>
+)}
+

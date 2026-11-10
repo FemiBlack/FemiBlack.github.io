@@ -6,6 +6,8 @@ import Layout from "../../layouts/Layout.astro";
 import FormattedDate from "../../components/FormattedDate.astro";
 import BookCard from "../../components/mdx/BookCard.astro";
 import MusicCard from "../../components/mdx/MusicCard.astro";
+import Giscus from "../../components/Giscus.astro";
+import { GISCUS } from "../../consts";
 import { render } from "astro:content";
 
 export async function getStaticPaths() {
@@ -19,6 +21,8 @@ type Props = CollectionEntry<"blog">;
 
 const post = Astro.props;
 const { Content } = await render(post);
+
+const showComments = post.data.comments ?? GISCUS.enabledByDefault;
 
 const hasValidImage =
   Boolean(post.data.heroImage?.src) &&
@@ -117,5 +121,8 @@ const hasValidImage =
         ← Back to all articles
       </a>
     </footer>
+
+    <!-- Comments Section -->
+    {showComments && <Giscus />}
   </article>
 </Layout>

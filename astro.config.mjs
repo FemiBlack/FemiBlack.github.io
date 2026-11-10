@@ -95,6 +95,7 @@ export default defineConfig({
       excludeLangs: ["mermaid"],
     },
     processor: unified({
+      // @ts-ignore
       rehypePlugins: [rehypeHeadingIds, autolinkPlugin, mermaidPlugin],
     }),
   },

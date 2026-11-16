@@ -1,16 +1,11 @@
 ---
 import Layout from "../../layouts/Layout.astro";
-import { getCollection } from "astro:content";
+import { getBlogPosts, getTagCounts } from "../../utils/blog";
 
-const posts = await getCollection("blog");
+const posts = await getBlogPosts();
 
 // Calculate counts per tag
-const tagCounts = posts.reduce<Record<string, number>>((acc, post) => {
-  (post.data.tags || []).forEach((tag) => {
-    acc[tag] = (acc[tag] || 0) + 1;
-  });
-  return acc;
-}, {});
+const tagCounts = getTagCounts(posts);
 
 const sortedTags = Object.keys(tagCounts).sort((a, b) => {
   // Sort by count descending, then alphabetical

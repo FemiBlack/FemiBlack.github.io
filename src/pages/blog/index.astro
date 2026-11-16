@@ -1,19 +1,12 @@
 ---
 import Layout from "../../layouts/Layout.astro";
 import BlogCard from "../../components/BlogCard.astro";
-import { getCollection } from "astro:content";
+import { getBlogPosts, getTagCounts } from "../../utils/blog";
 
-const posts = (await getCollection("blog")).sort(
-  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
-);
+const posts = await getBlogPosts();
 
 // Count occurrences of each tag
-const tagCounts = posts.reduce<Record<string, number>>((acc, post) => {
-  (post.data.tags || []).forEach((tag) => {
-    acc[tag] = (acc[tag] || 0) + 1;
-  });
-  return acc;
-}, {});
+const tagCounts = getTagCounts(posts);
 
 const allTags = Object.keys(tagCounts).sort();
 ---

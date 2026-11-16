@@ -1,5 +1,5 @@
 import type { APIContext } from "astro";
-import { getCollection } from "astro:content";
+import { getBlogPosts } from "../utils/blog";
 import { SITE_TITLE, SITE_DESCRIPTION, SITE_URL } from "../consts";
 import rss from "@astrojs/rss";
 import sanitizeHtml from "sanitize-html";
@@ -31,13 +31,13 @@ function cleanContentForRss(rawBody: string = ""): string {
   // 3. Convert custom MDX component calls (<BookCard>, <MusicCard>) into clean blockquotes for RSS readers
   content = content.replace(
     /<BookCard[^>]*?\btitle=["']([^"']+)["'][^>]*?\bauthor=["']([^"']+)["'][^>]*?>/gi,
-    "\n> **Book: $1** (by $2)\n>"
+    "\n> **Book: $1** (by $2)\n>",
   );
   content = content.replace(/<\/BookCard>/gi, "\n");
 
   content = content.replace(
     /<MusicCard[^>]*?\btitle=["']([^"']+)["'][^>]*?\bartist=["']([^"']+)["'][^>]*?>/gi,
-    "\n> **Listening: $1** ($2)\n>"
+    "\n> **Listening: $1** ($2)\n>",
   );
   content = content.replace(/<\/MusicCard>/gi, "\n");
 
@@ -49,15 +49,13 @@ function cleanContentForRss(rawBody: string = ""): string {
 }
 
 export async function GET(context: APIContext) {
-  const posts = await getCollection("blog");
+  const posts = await getBlogPosts();
 
   return rss({
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
     site: context.site || SITE_URL,
-    items: posts
-      .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
-      .map((post) => {
+    items: posts.map((post) => {
         const cleanedBody = cleanContentForRss(post.body);
         const renderedHtml = parser.render(cleanedBody);
         const sanitizedHtml = sanitizeHtml(renderedHtml, {

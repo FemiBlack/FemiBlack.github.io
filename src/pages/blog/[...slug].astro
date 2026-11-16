@@ -1,7 +1,6 @@
 ---
 import fs from "node:fs";
 import path from "node:path";
-import { type CollectionEntry, getCollection } from "astro:content";
 import Layout from "../../layouts/Layout.astro";
 import FormattedDate from "../../components/FormattedDate.astro";
 import BookCard from "../../components/mdx/BookCard.astro";
@@ -12,11 +11,10 @@ import TableOfContents from "../../components/TableOfContents.astro";
 import { GISCUS } from "../../consts";
 import { render } from "astro:content";
 import { parseAttribution } from "../../utils/attribution";
+import { getBlogPosts, type BlogPost } from "../../utils/blog";
 
 export async function getStaticPaths() {
-  const posts = (await getCollection("blog")).sort(
-    (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
-  );
+  const posts = await getBlogPosts();
   return posts.map((post, index) => ({
     params: { slug: post.id },
     props: {
@@ -27,9 +25,9 @@ export async function getStaticPaths() {
   }));
 }
 type Props = {
-  post: CollectionEntry<"blog">;
-  prevPost: CollectionEntry<"blog"> | null;
-  nextPost: CollectionEntry<"blog"> | null;
+  post: BlogPost;
+  prevPost: BlogPost | null;
+  nextPost: BlogPost | null;
 };
 
 const { post, prevPost, nextPost } = Astro.props;

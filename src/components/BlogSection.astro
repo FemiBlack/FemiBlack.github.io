@@ -1,10 +1,8 @@
 ---
 import BlogCard from "./BlogCard.astro";
-import { getCollection } from "astro:content";
+import { getBlogPosts } from "../utils/blog";
 
-const posts = (await getCollection("blog"))
-  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
-  .slice(0, 3);
+const posts = (await getBlogPosts()).slice(0, 3);
 ---
 
 <section id="blog" class="px-6 py-20 max-w-4xl mx-auto border-t border-[var(--color-border)]/60">

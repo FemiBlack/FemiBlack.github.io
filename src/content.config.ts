@@ -1,5 +1,6 @@
 import { glob } from "astro/loaders";
-import { defineCollection, z } from "astro:content";
+import { defineCollection } from "astro:content";
+import { z } from "astro/zod";
 
 const imageAttributionSchema = z.union([
   z.string(),
@@ -19,6 +20,7 @@ const blog = defineCollection({
     description: z.string(),
     pubDate: z.coerce.date(),
     updatedDate: z.coerce.date().optional(),
+    isPublished: z.boolean().optional(),
     heroImage: z
       .object({
         src: z.string(),

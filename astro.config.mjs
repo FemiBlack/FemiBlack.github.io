@@ -102,6 +102,12 @@ export default defineConfig({
 
   vite: {
     plugins: [tailwindcss()],
+    server: {
+      allowedHosts: [
+        "creatures-ultra-million-marble.trycloudflare.com",
+        "1338-102-90-124-255.ngrok-free.app",
+      ],
+    },
   },
 
   integrations: [

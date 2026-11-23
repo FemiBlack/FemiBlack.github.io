@@ -30,11 +30,11 @@ jobs:
             .resume-hash
           key: resume-pdf-${{ hashFiles('src/pages/resume.astro', 'src/consts.ts') }}
 
-      - name: Get playwright for mermaid and resume PDF
-        run: npx playwright install --with-deps chromium
-
       - name: Install, build, and upload your site
         uses: withastro/action@v6
+        with:
+          # Install Playwright browser dependencies after packages are installed, then run build
+          build-cmd: pnpm exec playwright install --with-deps chromium && pnpm run build
         env:
           PUBLIC_GISCUS_REPO: ${{ vars.PUBLIC_GISCUS_REPO }}
           PUBLIC_GISCUS_REPO_ID: ${{ vars.PUBLIC_GISCUS_REPO_ID }}

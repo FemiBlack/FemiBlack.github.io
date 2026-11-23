@@ -6,6 +6,8 @@ import { chromium } from "playwright";
 
 const RESUME_SOURCE_FILES = [
   "src/pages/resume.astro",
+  "src/data/resume.ts",
+  "src/data/projects.ts",
   "src/consts.ts",
 ];
 const HASH_FILE = ".resume-hash";
